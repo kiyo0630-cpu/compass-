@@ -3,292 +3,254 @@
  "provider": "cloudflare-radar",
  "target": "JP",
  "dateRange": "1d",
- "generatedAt": "2026-11-30T00:18:52.899Z",
+ "generatedAt": "2026-11-30T09:52:56.650Z",
  "note": "日本を標的（宛先）とする攻撃の送信元国シェア（%）。IP の地理情報に基づく。",
  "l7": [
   {
    "code": "US",
    "name": "United States",
-   "share": 23.94902,
+   "share": 24.208422,
    "rank": 1
   },
   {
    "code": "CN",
    "name": "China",
-   "share": 11.973277,
+   "share": 10.862967,
    "rank": 2
   },
   {
    "code": "SG",
    "name": "Singapore",
-   "share": 5.263635,
+   "share": 5.225069,
    "rank": 3
   },
   {
    "code": "ID",
    "name": "Indonesia",
-   "share": 4.553509,
+   "share": 4.493226,
    "rank": 4
   },
   {
    "code": "DE",
    "name": "Germany",
-   "share": 3.748488,
+   "share": 3.797278,
    "rank": 5
   },
   {
    "code": "BR",
    "name": "Brazil",
-   "share": 2.943895,
+   "share": 3.131359,
    "rank": 6
   },
   {
    "code": "FR",
    "name": "France",
-   "share": 2.889061,
+   "share": 2.901673,
    "rank": 7
   },
   {
-   "code": "IN",
-   "name": "India",
-   "share": 2.849468,
+   "code": "NL",
+   "name": "Netherlands",
+   "share": 2.732121,
    "rank": 8
   },
   {
    "code": "GB",
    "name": "United Kingdom",
-   "share": 2.740828,
+   "share": 2.727095,
    "rank": 9
   },
   {
-   "code": "NL",
-   "name": "Netherlands",
-   "share": 2.715317,
+   "code": "IN",
+   "name": "India",
+   "share": 2.694982,
    "rank": 10
   },
   {
    "code": "JP",
    "name": "Japan",
-   "share": 2.127782,
+   "share": 2.325951,
    "rank": 11
   },
   {
    "code": "HK",
    "name": "Hong Kong",
-   "share": 2.01723,
+   "share": 1.988795,
    "rank": 12
-  },
-  {
-   "code": "KR",
-   "name": "Korea, South",
-   "share": 1.649686,
-   "rank": 13
   },
   {
    "code": "RU",
    "name": "Russian Federation",
-   "share": 1.629236,
+   "share": 1.67431,
+   "rank": 13
+  },
+  {
+   "code": "KR",
+   "name": "Korea, South",
+   "share": 1.591447,
    "rank": 14
   },
   {
    "code": "AU",
    "name": "Australia",
-   "share": 1.387152,
+   "share": 1.400192,
    "rank": 15
   },
   {
    "code": "VN",
    "name": "Vietnam",
-   "share": 1.188531,
+   "share": 1.24636,
    "rank": 16
   },
   {
    "code": "CA",
    "name": "Canada",
-   "share": 1.129126,
+   "share": 1.111292,
    "rank": 17
   },
   {
-   "code": "TR",
-   "name": "Turkey",
-   "share": 1.06071,
+   "code": "NZ",
+   "name": "New Zealand",
+   "share": 1.040401,
    "rank": 18
   },
   {
    "code": "PH",
    "name": "Philippines",
-   "share": 1.032987,
+   "share": 1.008772,
    "rank": 19
   },
   {
-   "code": "NZ",
-   "name": "New Zealand",
-   "share": 0.977738,
+   "code": "MX",
+   "name": "Mexico",
+   "share": 0.93211,
    "rank": 20
   }
  ],
  "l3": [
   {
-   "code": "US",
-   "name": "United States",
-   "share": 31.297528,
-   "rank": 1
-  },
-  {
    "code": "TW",
    "name": "Taiwan",
-   "share": 12.865065,
-   "rank": 2
-  },
-  {
-   "code": "GB",
-   "name": "United Kingdom",
-   "share": 5.81055,
-   "rank": 3
-  },
-  {
-   "code": "BR",
-   "name": "Brazil",
-   "share": 5.340912,
-   "rank": 4
-  },
-  {
-   "code": "JP",
-   "name": "Japan",
-   "share": 3.74487,
-   "rank": 5
+   "share": 26.341542,
+   "rank": 1
   },
   {
    "code": "HK",
    "name": "Hong Kong",
-   "share": 3.013208,
-   "rank": 6
+   "share": 9.342743,
+   "rank": 2
   },
   {
-   "code": "CA",
-   "name": "Canada",
-   "share": 2.537486,
-   "rank": 7
+   "code": "US",
+   "name": "United States",
+   "share": 8.619445,
+   "rank": 3
   },
   {
-   "code": "UA",
-   "name": "Ukraine",
-   "share": 2.234188,
-   "rank": 8
-  },
-  {
-   "code": "RU",
-   "name": "Russian Federation",
-   "share": 2.220023,
-   "rank": 9
-  },
-  {
-   "code": "SG",
-   "name": "Singapore",
-   "share": 2.136018,
-   "rank": 10
+   "code": "TH",
+   "name": "Thailand",
+   "share": 8.244188,
+   "rank": 4
   },
   {
    "code": "IL",
    "name": "Israel",
-   "share": 2.017618,
-   "rank": 11
-  },
-  {
-   "code": "RO",
-   "name": "Romania",
-   "share": 1.808799,
-   "rank": 12
-  },
-  {
-   "code": "AU",
-   "name": "Australia",
-   "share": 1.580564,
-   "rank": 13
-  },
-  {
-   "code": "IT",
-   "name": "Italy",
-   "share": 1.300904,
-   "rank": 14
-  },
-  {
-   "code": "ES",
-   "name": "Spain",
-   "share": 1.300442,
-   "rank": 15
-  },
-  {
-   "code": "GR",
-   "name": "Greece",
-   "share": 1.263945,
-   "rank": 16
-  },
-  {
-   "code": "SE",
-   "name": "Sweden",
-   "share": 1.170142,
-   "rank": 17
-  },
-  {
-   "code": "CO",
-   "name": "Colombia",
-   "share": 1.086583,
-   "rank": 18
+   "share": 6.837917,
+   "rank": 5
   },
   {
    "code": "IN",
    "name": "India",
-   "share": 1.072511,
+   "share": 4.077175,
+   "rank": 6
+  },
+  {
+   "code": "JP",
+   "name": "Japan",
+   "share": 3.689279,
+   "rank": 7
+  },
+  {
+   "code": "CO",
+   "name": "Colombia",
+   "share": 3.334848,
+   "rank": 8
+  },
+  {
+   "code": "SG",
+   "name": "Singapore",
+   "share": 3.018883,
+   "rank": 9
+  },
+  {
+   "code": "ES",
+   "name": "Spain",
+   "share": 2.666126,
+   "rank": 10
+  },
+  {
+   "code": "ID",
+   "name": "Indonesia",
+   "share": 2.302119,
+   "rank": 11
+  },
+  {
+   "code": "BR",
+   "name": "Brazil",
+   "share": 2.005429,
+   "rank": 12
+  },
+  {
+   "code": "IT",
+   "name": "Italy",
+   "share": 1.971617,
+   "rank": 13
+  },
+  {
+   "code": "MY",
+   "name": "Malaysia",
+   "share": 1.850214,
+   "rank": 14
+  },
+  {
+   "code": "GB",
+   "name": "United Kingdom",
+   "share": 1.580434,
+   "rank": 15
+  },
+  {
+   "code": "MN",
+   "name": "Mongolia",
+   "share": 1.179165,
+   "rank": 16
+  },
+  {
+   "code": "FR",
+   "name": "France",
+   "share": 1.080894,
+   "rank": 17
+  },
+  {
+   "code": "PL",
+   "name": "Poland",
+   "share": 0.904383,
+   "rank": 18
+  },
+  {
+   "code": "BD",
+   "name": "Bangladesh",
+   "share": 0.846784,
    "rank": 19
   },
   {
-   "code": "AR",
-   "name": "Argentina",
-   "share": 1.047746,
+   "code": "SE",
+   "name": "Sweden",
+   "share": 0.813708,
    "rank": 20
   }
  ],
  "series": {
   "timestamps": [
-   "2026-11-29T00:15:00Z",
-   "2026-11-29T00:30:00Z",
-   "2026-11-29T00:45:00Z",
-   "2026-11-29T01:00:00Z",
-   "2026-11-29T01:15:00Z",
-   "2026-11-29T01:30:00Z",
-   "2026-11-29T01:45:00Z",
-   "2026-11-29T02:00:00Z",
-   "2026-11-29T02:15:00Z",
-   "2026-11-29T02:30:00Z",
-   "2026-11-29T02:45:00Z",
-   "2026-11-29T03:00:00Z",
-   "2026-11-29T03:15:00Z",
-   "2026-11-29T03:30:00Z",
-   "2026-11-29T03:45:00Z",
-   "2026-11-29T04:00:00Z",
-   "2026-11-29T04:15:00Z",
-   "2026-11-29T04:30:00Z",
-   "2026-11-29T04:45:00Z",
-   "2026-11-29T05:00:00Z",
-   "2026-11-29T05:15:00Z",
-   "2026-11-29T05:30:00Z",
-   "2026-11-29T05:45:00Z",
-   "2026-11-29T06:00:00Z",
-   "2026-11-29T06:15:00Z",
-   "2026-11-29T06:30:00Z",
-   "2026-11-29T06:45:00Z",
-   "2026-11-29T07:00:00Z",
-   "2026-11-29T07:15:00Z",
-   "2026-11-29T07:30:00Z",
-   "2026-11-29T07:45:00Z",
-   "2026-11-29T08:00:00Z",
-   "2026-11-29T08:15:00Z",
-   "2026-11-29T08:30:00Z",
-   "2026-11-29T08:45:00Z",
-   "2026-11-29T09:00:00Z",
-   "2026-11-29T09:15:00Z",
-   "2026-11-29T09:30:00Z",
    "2026-11-29T09:45:00Z",
    "2026-11-29T10:00:00Z",
    "2026-11-29T10:15:00Z",
@@ -340,360 +302,398 @@
    "2026-11-29T21:45:00Z",
    "2026-11-29T22:00:00Z",
    "2026-11-29T22:15:00Z",
-   "2026-11-29T22:30:00Z"
+   "2026-11-29T22:30:00Z",
+   "2026-11-29T22:45:00Z",
+   "2026-11-29T23:00:00Z",
+   "2026-11-29T23:15:00Z",
+   "2026-11-29T23:30:00Z",
+   "2026-11-29T23:45:00Z",
+   "2026-11-30T00:00:00Z",
+   "2026-11-30T00:15:00Z",
+   "2026-11-30T00:30:00Z",
+   "2026-11-30T00:45:00Z",
+   "2026-11-30T01:00:00Z",
+   "2026-11-30T01:15:00Z",
+   "2026-11-30T01:30:00Z",
+   "2026-11-30T01:45:00Z",
+   "2026-11-30T02:00:00Z",
+   "2026-11-30T02:15:00Z",
+   "2026-11-30T02:30:00Z",
+   "2026-11-30T02:45:00Z",
+   "2026-11-30T03:00:00Z",
+   "2026-11-30T03:15:00Z",
+   "2026-11-30T03:30:00Z",
+   "2026-11-30T03:45:00Z",
+   "2026-11-30T04:00:00Z",
+   "2026-11-30T04:15:00Z",
+   "2026-11-30T04:30:00Z",
+   "2026-11-30T04:45:00Z",
+   "2026-11-30T05:00:00Z",
+   "2026-11-30T05:15:00Z",
+   "2026-11-30T05:30:00Z",
+   "2026-11-30T05:45:00Z",
+   "2026-11-30T06:00:00Z",
+   "2026-11-30T06:15:00Z",
+   "2026-11-30T06:30:00Z",
+   "2026-11-30T06:45:00Z",
+   "2026-11-30T07:00:00Z",
+   "2026-11-30T07:15:00Z",
+   "2026-11-30T07:30:00Z"
   ],
   "values": [
-   0.51074,
-   0.498714,
-   0.392755,
-   0.533051,
-   0.508849,
-   0.418167,
-   0.448571,
-   0.465209,
-   0.419604,
-   0.551808,
-   0.512404,
-   0.596808,
-   0.723945,
-   0.576388,
-   0.633717,
-   0.665179,
-   0.68439,
-   0.77303,
-   0.755181,
-   0.719256,
-   0.845107,
-   0.875511,
-   0.711617,
-   0.800635,
-   0.783316,
-   0.803812,
-   0.920209,
-   0.772879,
-   0.919301,
-   0.785585,
-   0.803282,
-   0.685675,
-   0.770156,
-   0.84314,
-   0.819392,
-   0.705869,
-   0.844123,
-   0.751172,
-   0.636817,
-   0.728785,
-   0.857208,
-   0.723491,
-   0.605279,
-   0.698987,
-   0.765164,
-   0.541068,
-   0.553018,
-   0.690138,
-   0.807896,
-   0.646423,
-   0.998185,
-   0.900696,
-   0.865149,
-   0.721147,
-   0.68628,
-   0.762139,
-   0.944562,
-   0.737332,
-   0.889805,
+   0.544772,
+   0.623447,
+   0.733307,
+   0.618918,
+   0.517792,
+   0.597955,
+   0.654568,
+   0.462862,
+   0.473085,
+   0.590386,
+   0.691123,
+   0.552989,
+   0.853908,
+   0.77051,
+   0.740101,
+   0.616913,
+   0.587086,
+   0.65198,
+   0.808036,
+   0.630758,
+   0.761193,
+   0.855461,
+   0.744242,
+   0.777627,
+   0.752523,
+   0.707557,
+   0.664984,
+   0.597503,
+   0.667378,
+   0.650945,
+   0.467974,
+   0.576152,
+   0.57324,
+   0.71668,
+   0.513975,
+   0.539855,
+   0.57337,
+   0.718103,
+   0.514363,
+   0.492624,
+   0.602096,
+   0.60462,
+   0.622218,
+   0.71972,
+   0.492754,
+   0.719009,
+   0.702834,
+   0.589027,
+   0.635028,
+   0.598085,
+   0.488289,
+   0.583204,
+   0.76721,
+   0.918219,
+   0.682712,
+   0.677148,
+   0.886322,
+   0.629141,
+   0.984084,
+   0.65088,
+   0.7467,
+   0.727032,
+   0.690347,
+   0.731431,
+   0.806612,
+   0.674754,
+   0.723667,
+   0.776786,
+   0.78028,
+   0.709692,
    1,
-   0.869989,
-   0.909015,
-   0.87967,
-   0.827106,
-   0.777341,
-   0.698457,
-   0.780139,
-   0.760929,
-   0.547043,
-   0.673499,
-   0.670095,
-   0.83777,
-   0.600817,
-   0.631069,
-   0.670247,
-   0.839434,
-   0.601271,
-   0.575858,
-   0.703827,
-   0.706777,
-   0.727348,
-   0.841325,
-   0.57601,
-   0.840493,
-   0.821585,
-   0.688549,
-   0.742323,
-   0.699138,
-   0.570791,
-   0.681743
+   0.704128,
+   0.677924,
+   0.831845,
+   0.939441,
+   0.883799,
+   0.69397,
+   0.832686,
+   0.842197,
+   0.765593,
+   0.526398,
+   0.673848,
+   0.515657,
+   0.639105,
+   0.630305,
+   0.496312,
+   0.595044,
+   0.507376
   ]
  },
  "industries": [
   {
    "name": "Computer Software",
-   "share": 44.308793
+   "share": 44.113251
   },
   {
    "name": "Cryptocurrency",
-   "share": 7.840912
+   "share": 8.498025
   },
   {
    "name": "Retail",
-   "share": 7.024853
+   "share": 6.574548
   },
   {
    "name": "Internet",
-   "share": 6.296158
+   "share": 6.452891
   },
   {
    "name": "Information Technology and Services",
-   "share": 5.844446
+   "share": 6.3155
   },
   {
    "name": "Gambling & Casinos",
-   "share": 4.530043
-  },
-  {
-   "name": "Information Services",
-   "share": 3.149624
+   "share": 4.311948
   },
   {
    "name": "Telecommunications",
-   "share": 2.842583
-  },
-  {
-   "name": "Hospitality",
-   "share": 2.329913
+   "share": 3.260302
   },
   {
    "name": "Media",
-   "share": 1.57116
+   "share": 2.211745
+  },
+  {
+   "name": "Information Services",
+   "share": 2.139257
+  },
+  {
+   "name": "Hospitality",
+   "share": 1.954383
   },
   {
    "name": "Research",
-   "share": 1.444467
+   "share": 1.735512
   },
   {
    "name": "Construction",
-   "share": 1.282941
+   "share": 1.10222
   },
   {
    "name": "Adult Entertainment",
-   "share": 1.207936
+   "share": 0.987587
   },
   {
    "name": "Marketing and Advertising",
-   "share": 1.011296
+   "share": 0.949095
   },
   {
    "name": "Online Media",
-   "share": 0.797519
+   "share": 0.843734
   },
   {
    "name": "Financial Services",
-   "share": 0.794429
+   "share": 0.811985
   },
   {
    "name": "Gaming",
-   "share": 0.714649
-  },
-  {
-   "name": "Consumer Services",
-   "share": 0.574753
-  },
-  {
-   "name": "Manufacturing",
-   "share": 0.51857
+   "share": 0.646497
   },
   {
    "name": "software",
-   "share": 0.41126
+   "share": 0.616996
+  },
+  {
+   "name": "Manufacturing",
+   "share": 0.573447
+  },
+  {
+   "name": "Real Estate",
+   "share": 0.426503
   }
  ],
  "verticals": [
   {
    "name": "Computer and Electronics",
-   "share": 45.701483
+   "share": 45.929469
   },
   {
    "name": "Internet and Telecom",
-   "share": 16.417158
+   "share": 17.584312
   },
   {
    "name": "Finance",
-   "share": 9.4774
+   "share": 10.18694
   },
   {
    "name": "Shopping & General Merchandise",
-   "share": 7.465383
-  },
-  {
-   "name": "Professional Services",
-   "share": 5.116494
+   "share": 7.045587
   },
   {
    "name": "Gambling",
-   "share": 4.647061
+   "share": 4.461856
+  },
+  {
+   "name": "Professional Services",
+   "share": 4.339749
   },
   {
    "name": "News, Media, and Publications",
-   "share": 2.915436
+   "share": 2.755553
   },
   {
    "name": "Business and Industry",
-   "share": 2.739651
+   "share": 2.466857
   },
   {
    "name": "Travel and Tourism",
-   "share": 2.589225
+   "share": 2.235144
   },
   {
    "name": "Games",
-   "share": 0.758469
+   "share": 0.694848
   },
   {
    "name": "Real Estate",
-   "share": 0.394796
+   "share": 0.443075
   },
   {
    "name": "Law and Government",
-   "share": 0.392778
+   "share": 0.409059
   },
   {
    "name": "Health",
-   "share": 0.355604
+   "share": 0.378532
   },
   {
    "name": "Career and Education",
-   "share": 0.303157
+   "share": 0.301489
   },
   {
    "name": "People and Society",
-   "share": 0.158783
+   "share": 0.161356
   },
   {
    "name": "Digital Native",
-   "share": 0.133712
-  },
-  {
-   "name": "Art, Entertainment & Recreation",
-   "share": 0.112099
+   "share": 0.143331
   },
   {
    "name": "Beauty and Fashion",
-   "share": 0.103454
+   "share": 0.117746
+  },
+  {
+   "name": "Art, Entertainment & Recreation",
+   "share": 0.113967
   },
   {
    "name": "Food and Drink",
-   "share": 0.087892
+   "share": 0.089255
   },
   {
    "name": "Autos and Vehicles",
-   "share": 0.080976
+   "share": 0.080823
   }
  ],
  "industriesL3": [
   {
    "name": "Gambling & Casinos",
-   "share": 63.52021
+   "share": 50.778028
   },
   {
    "name": "Information Technology and Services",
-   "share": 18.96334
+   "share": 35.363149
   },
   {
    "name": "Computer & Network Security",
-   "share": 6.538662
-  },
-  {
-   "name": "Financial Services",
-   "share": 5.508491
+   "share": 5.960923
   },
   {
    "name": "Computer Software",
-   "share": 3.85592
+   "share": 3.528709
   },
   {
-   "name": "Logistics and Supply Chain",
-   "share": 0.624837
+   "name": "Financial Services",
+   "share": 2.343847
   },
   {
    "name": "Telecommunications",
-   "share": 0.413332
+   "share": 0.922817
   },
   {
-   "name": "Computer Networking",
-   "share": 0.242413
+   "name": "Logistics and Supply Chain",
+   "share": 0.469509
   },
   {
    "name": "Internet",
-   "share": 0.156191
+   "share": 0.291145
+  },
+  {
+   "name": "Computer Networking",
+   "share": 0.162969
   },
   {
    "name": "Media",
-   "share": 0.147776
+   "share": 0.112176
   },
   {
    "name": "Gaming",
-   "share": 0.014924
+   "share": 0.055989
   },
   {
-   "name": "Construction",
-   "share": 0.013903
+   "name": "Retail",
+   "share": 0.00771
   },
   {
-   "name": "Adult Entertainment",
-   "share": 0.000003
+   "name": "Online Media",
+   "share": 0.003029
   }
  ],
  "verticalsL3": [
   {
    "name": "Gambling",
-   "share": 63.583575
+   "share": 50.835053
   },
   {
    "name": "Internet and Telecom",
-   "share": 19.552348
+   "share": 36.618188
   },
   {
    "name": "Computer and Electronics",
-   "share": 10.695773
+   "share": 9.663442
   },
   {
    "name": "Finance",
-   "share": 5.513986
+   "share": 2.346479
   },
   {
    "name": "Business and Industry",
-   "share": 0.639377
+   "share": 0.470036
   },
   {
    "name": "Games",
-   "share": 0.014939
+   "share": 0.056052
+  },
+  {
+   "name": "Shopping & General Merchandise",
+   "share": 0.007719
   },
   {
    "name": "News, Media, and Publications",
-   "share": 0.000003
+   "share": 0.003032
   }
  ],
  "meta": {
   "l7": {
    "dateRange": [
     {
-     "startTime": "2026-11-29T00:00:00Z",
-     "endTime": "2026-11-30T00:00:00Z"
+     "startTime": "2026-11-29T09:00:00Z",
+     "endTime": "2026-11-30T09:00:00Z"
     }
    ],
    "confidenceInfo": null,
    "normalization": "PERCENTAGE",
-   "lastUpdated": "2026-11-29T22:30:00Z",
+   "lastUpdated": "2026-11-30T08:30:00Z",
    "units": [
     {
      "name": "*",
@@ -704,13 +704,13 @@
   "l3": {
    "dateRange": [
     {
-     "startTime": "2026-11-29T00:00:00Z",
-     "endTime": "2026-11-30T00:00:00Z"
+     "startTime": "2026-11-29T09:00:00Z",
+     "endTime": "2026-11-30T09:00:00Z"
     }
    ],
    "confidenceInfo": null,
    "normalization": "PERCENTAGE",
-   "lastUpdated": "2026-11-29T22:15:00Z",
+   "lastUpdated": "2026-11-30T08:15:00Z",
    "units": [
     {
      "name": "*",
