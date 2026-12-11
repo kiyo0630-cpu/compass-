@@ -190,22 +190,24 @@ try{ const s=localStorage.getItem(KEY); if(s) state=Object.assign(state, JSON.pa
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 MEMBERS.forEach(m=>{ if(state.rates[m.id]==null) state.rates[m.id]=100; if(!state.leaves[m.id]) state.leaves[m.id]=[]; });
 // 初期データ: 10月実績+11月見込みの合計(%)を2か月(営業日40日)で割った値を12月の起点にする
-const PRESET={version:10, base:{month:'2026-12',days:40},
+const PRESET={version:11, base:{month:'2027-01',days:61},
   closed:['2026-12-30','2026-12-31'],
-  // 12月は回数をぴったり合わせ、連続出社を最小にした割り当てを1か月まとめて求めたもの
-  overrides:{"2026-12-01": {"4": "baba"}, "2026-12-02": {"2": "suda", "3": "kadono", "4": "hirota"}, "2026-12-03": {"4": "sekiguchi"}, "2026-12-04": {"2": "suda", "3": "baba", "4": "kadono"}, "2026-12-07": {"4": "hirota"}, "2026-12-08": {"2": "sekiguchi", "3": "suda", "4": "kadono"}, "2026-12-09": {"4": "baba"}, "2026-12-10": {"2": "suda", "3": "kadono", "4": "hirota"}, "2026-12-11": {"4": "sekiguchi"}, "2026-12-14": {"4": "baba"}, "2026-12-15": {"2": "suda", "3": "kadono", "4": "hirota"}, "2026-12-16": {"4": "sekiguchi"}, "2026-12-17": {"2": "suda", "3": "baba", "4": "kadono"}, "2026-12-18": {"4": "hirota"}, "2026-12-21": {"4": "baba"}, "2026-12-22": {"2": "sekiguchi", "3": "suda", "4": "kadono"}, "2026-12-23": {"4": "hirota"}, "2026-12-24": {"2": "suda", "3": "baba", "4": "kadono"}, "2026-12-25": {"4": "sekiguchi"}, "2026-12-28": {"2": "suda", "3": "baba", "4": "hirota"}, "2026-12-29": {"4": "kadono"}},
-  quota:{kadono:{'2026-12':{min:9,max:9}}, sekiguchi:{'2026-12':{min:6,max:6}}, suda:{'2026-12':{min:9,max:9}}, baba:{'2026-12':{min:8,max:8}}, hirota:{'2026-12':{min:7,max:7}}},
-  rates:{nishikawa:100, shimao:88.3, onoe:49.05, katayama:49.05, sekiguchi:53.6, suda:29.45, baba:36.6, kadono:33.95, hirota:38.5},
+  // 12月・1月は回数をぴったり合わせ、連続出社を最小にした割り当てを1か月まとめて求めたもの
+  overrides:{"2026-12-01": {"4": "baba"}, "2026-12-02": {"2": "suda", "3": "kadono", "4": "hirota"}, "2026-12-03": {"4": "sekiguchi"}, "2026-12-04": {"2": "suda", "3": "baba", "4": "kadono"}, "2026-12-07": {"4": "hirota"}, "2026-12-08": {"2": "sekiguchi", "3": "suda", "4": "kadono"}, "2026-12-09": {"4": "baba"}, "2026-12-10": {"2": "suda", "3": "kadono", "4": "hirota"}, "2026-12-11": {"4": "sekiguchi"}, "2026-12-14": {"4": "baba"}, "2026-12-15": {"2": "suda", "3": "kadono", "4": "hirota"}, "2026-12-16": {"4": "sekiguchi"}, "2026-12-17": {"2": "suda", "3": "baba", "4": "kadono"}, "2026-12-18": {"4": "hirota"}, "2026-12-21": {"4": "baba"}, "2026-12-22": {"2": "sekiguchi", "3": "suda", "4": "kadono"}, "2026-12-23": {"4": "hirota"}, "2026-12-24": {"2": "suda", "3": "baba", "4": "kadono"}, "2026-12-25": {"4": "sekiguchi"}, "2026-12-28": {"2": "suda", "3": "baba", "4": "hirota"}, "2026-12-29": {"4": "kadono"}, "2027-01-05": {"2": "suda", "3": "kadono", "4": "hirota"}, "2027-01-06": {"4": "baba"}, "2027-01-07": {"2": "suda", "3": "kadono", "4": "hirota"}, "2027-01-08": {"4": "baba"}, "2027-01-12": {"4": "hirota"}, "2027-01-13": {"2": "suda", "3": "baba", "4": "kadono"}, "2027-01-14": {"4": "hirota"}, "2027-01-15": {"2": "suda", "3": "baba", "4": "kadono"}, "2027-01-18": {"4": "hirota"}, "2027-01-19": {"2": "suda", "3": "baba", "4": "kadono"}, "2027-01-20": {"4": "hirota"}, "2027-01-21": {"2": "suda", "3": "baba", "4": "kadono"}, "2027-01-22": {"4": "hirota"}, "2027-01-25": {"2": "suda", "3": "baba", "4": "kadono"}, "2027-01-26": {"4": "hirota"}, "2027-01-27": {"2": "suda", "3": "baba", "4": "kadono"}, "2027-01-28": {"4": "hirota"}, "2027-01-29": {"2": "suda", "3": "baba", "4": "kadono"}},
+  quota:{kadono:{'2026-12':{min:9,max:9},'2027-01':{min:9,max:9}}, sekiguchi:{'2026-12':{min:6,max:6},'2027-01':{min:1,max:1}}, suda:{'2026-12':{min:9,max:9},'2027-01':{min:9,max:9}}, baba:{'2026-12':{min:8,max:8},'2027-01':{min:9,max:9}}, hirota:{'2026-12':{min:7,max:7},'2027-01':{min:9,max:9}}},
+  // 10〜12月実績の合計÷3(営業日61日分)
+  rates:{nishikawa:98.23, shimao:90.6, onoe:50.17, katayama:46.8, sekiguchi:50.0, suda:35.5, baba:33.93, kadono:33.77, hirota:33.6},
   specified:{
-    onoe:['2026-12-01','2026-12-03','2026-12-07','2026-12-09','2026-12-11','2026-12-14','2026-12-16','2026-12-18','2026-12-21','2026-12-23','2026-12-25','2026-12-29'],
-    katayama:['2026-12-01','2026-12-03','2026-12-07','2026-12-09','2026-12-11','2026-12-14','2026-12-16','2026-12-18','2026-12-21','2026-12-23','2026-12-25','2026-12-29'],
+    onoe:['2026-12-01','2026-12-03','2026-12-07','2026-12-09','2026-12-11','2026-12-14','2026-12-16','2026-12-18','2026-12-21','2026-12-23','2026-12-25','2026-12-29','2027-01-04','2027-01-06','2027-01-08','2027-01-12','2027-01-14','2027-01-18','2027-01-20','2027-01-22','2027-01-26','2027-01-28'],
+    katayama:['2026-12-01','2026-12-03','2026-12-07','2026-12-09','2026-12-11','2026-12-14','2026-12-16','2026-12-18','2026-12-21','2026-12-23','2026-12-25','2026-12-29','2027-01-04','2027-01-06','2027-01-08','2027-01-12','2027-01-14','2027-01-18','2027-01-20','2027-01-22','2027-01-26','2027-01-28'],
+    sekiguchi:['2027-01-04'],
   }};
 if(!state.specified) state.specified={};
 MEMBERS.forEach(m=>{ if(!state.specified[m.id]) state.specified[m.id]=[]; });
 if(!state.closed) state.closed=[];
 if(!state.quota) state.quota={};
 if(state.presetVersion!==PRESET.version){
-  if(PRESET.overrides){ Object.keys(state.overrides).filter(k=>k.startsWith('2026-12')).forEach(k=>delete state.overrides[k]); }
+  if(PRESET.overrides){ Object.keys(state.overrides).filter(k=>Object.keys(PRESET.overrides).some(x=>x.slice(0,7)===k.slice(0,7))).forEach(k=>delete state.overrides[k]); }
   if(PRESET.overrides) Object.keys(PRESET.overrides).forEach(k=>{ state.overrides[k]=Object.assign({},PRESET.overrides[k]); });
   Object.keys(PRESET.quota).forEach(id=>{ state.quota[id]=Object.assign(state.quota[id]||{},PRESET.quota[id]); });
   state.base=Object.assign({},PRESET.base); Object.assign(state.rates,PRESET.rates);
