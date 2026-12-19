@@ -1,15 +1,15 @@
 {
  "schema": 1,
- "generatedAt": "2026-12-19T18:27:12.677Z",
- "snapshotGeneratedAt": "2026-12-19T18:27:12.430Z",
+ "generatedAt": "2026-12-19T22:10:41.639Z",
+ "snapshotGeneratedAt": "2026-12-19T22:10:41.294Z",
  "target": "JP",
  "dateRange": "1d",
  "status": "ok",
  "baseline": {
-  "samples": 19,
+  "samples": 20,
   "days": 7,
   "from": "2026-12-13T02:56:24.037Z",
-  "to": "2026-12-19T14:12:13.932Z",
+  "to": "2026-12-19T18:27:12.430Z",
   "sufficient": true
  },
  "alerts": []
