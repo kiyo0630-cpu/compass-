@@ -9,6 +9,7 @@ Google Drive の `nikkei225-momentum` フォルダにあり、このリポジト
 | `fetch_prices.py` | Yahoo Finance（yfinance）から構成銘柄の終値（約2年分）と日経平均を取り、CSV に書く。取れない銘柄は stooq.com で補う |
 | `nikkei225_components.json` | 構成銘柄（コード → 銘柄名）。Drive の正本と同じ内容にしておく |
 | `data/closes.csv` | 生成物。1列目 `Date`、以降は銘柄コードの列、最後に `N225`（日経平均） |
+| `data/splits.csv` | 生成物。期間中の株式分割（`Date, code, ratio`）。`closes.csv` は分割調整済みなので、保有株数の補正にはこの一覧を使う |
 | `data/meta.json` | 生成物。取得日時・最終日付・取れなかった銘柄 |
 
 ## 動き

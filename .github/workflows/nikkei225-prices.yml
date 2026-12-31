@@ -1,7 +1,7 @@
 name: nikkei225 prices
 
 # 日経225 構成銘柄の終値（約2年分）を Yahoo Finance から取得し、
-# nikkei225-momentum/data/closes.csv としてコミットする。
+# nikkei225-momentum/data/closes.csv としてコミットする（株式分割の一覧 splits.csv と meta.json も一緒に）。
 # Claude の定期タスク「日経225 月次モメンタム リバランス」（毎月14日 19:07 JST）が
 # raw.githubusercontent.com からこの CSV を読む。Claude のクラウド環境からは
 # Yahoo Finance に直接つなげないことがあるため、取得だけをここに寄せている。
@@ -41,15 +41,22 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add nikkei225-momentum/data/closes.csv nikkei225-momentum/data/meta.json
+          # splits.csv も必ず一緒にコミットする（closes.csv は分割調整済みなので、分割の一覧が古いままだと保有株数の補正がずれる）
+          git add nikkei225-momentum/data/closes.csv nikkei225-momentum/data/splits.csv nikkei225-momentum/data/meta.json
           if git diff --cached --quiet; then
             echo "変更なし"
             exit 0
           fi
           git commit -m "nikkei225: update prices $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
           # attack-map feed など他のワークフローのコミットと競合したら取り込んでから push（3回まで）
+          pushed=0
           for i in 1 2 3; do
-            git push && break
+            if git push; then pushed=1; break; fi
             echo "push に失敗（$i/3）。最新を取り込んで再試行します"
             git pull --rebase origin main
           done
+          # 3 回とも push できなかったら、成功扱いにせず失敗で終わる
+          if [ "$pushed" -ne 1 ]; then
+            echo "::error::3 回試しても push できませんでした"
+            exit 1
+          fi
