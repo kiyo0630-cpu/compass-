@@ -486,28 +486,29 @@ export default function App() {
     >
       {/* ===== ヘッダー ===== */}
       <header className="relative z-10 flex flex-col gap-1.5 px-3 pt-2">
-        <div className="flex items-center justify-between text-[11px] font-bold tracking-wider">
-          <span className="rounded border border-white/15 bg-black/50 px-2 py-1 text-white/80">
-            SET <span className="gold-text text-sm">{state.setNo}</span>
+        <div className="flex items-center justify-between text-[10.5px] font-semibold">
+          <span className="plate rounded-sm border border-gold/25 px-2 py-1 font-display tracking-[0.2em] text-bone/70">
+            SET <span className="gold-text text-sm tracking-normal">{state.setNo}</span>
           </span>
           <span
-            className={`flex items-center gap-1 rounded-full border px-3 py-1 ${
-              isKing ? 'border-gold/70 bg-blood-dark/60 text-gold-light' : 'border-emerald-700 bg-emerald-950/70 text-emerald-200'
+            className={`flex items-center gap-1.5 rounded-sm border px-3 py-1 font-display text-[11.5px] tracking-[0.18em] ${
+              isKing ? 'border-gold/60 bg-blood-dark/80 text-gold-light' : 'border-iron/50 bg-iron-dark/85 text-bone'
             }`}
           >
             {isKing ? <Crown size={13} /> : <Link2 size={13} />}
             {SIDE_LABEL[state.playerSide]}
-            {state.bonusMode && !isKing && <span className="ml-0.5 rounded bg-gold px-1 text-[9px] font-black text-black">×2</span>}
+            {state.bonusMode && !isKing && <span className="ml-0.5 rounded-sm bg-gold-light px-1 text-[9px] font-black tracking-normal text-black">×2</span>}
           </span>
-          <span className="rounded border border-white/15 bg-black/50 px-2 py-1 text-white/80">
-            TURN <span className="text-sm text-gold-light">{state.turn}</span>/{MAX_TURNS}
+          <span className="plate rounded-sm border border-gold/25 px-2 py-1 font-display tracking-[0.2em] text-bone/70">
+            TURN <span className="text-sm tracking-normal text-gold-light">{state.turn}</span>
+            <span className="tracking-normal">/{MAX_TURNS}</span>
           </span>
           <span className="flex gap-1.5">
             {hapticsAvailable && (
               <button
                 type="button"
                 onClick={() => setHapticsOn((v) => !v)}
-                className="rounded-full border border-gold/40 bg-black/50 p-1.5 text-gold"
+                className="plate rounded-full border border-gold/30 p-1.5 text-gold"
                 aria-label={hapticsOn ? '振動をオフ' : '振動をオン'}
               >
                 {hapticsOn ? <Vibrate size={15} /> : <VibrateOff size={15} />}
@@ -516,7 +517,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMuted((m) => !m)}
-              className="rounded-full border border-gold/40 bg-black/50 p-1.5 text-gold"
+              className="plate rounded-full border border-gold/30 p-1.5 text-gold"
               aria-label={muted ? 'ミュート解除' : 'ミュート'}
             >
               {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
@@ -537,7 +538,7 @@ export default function App() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="truncate text-[13px] font-bold text-red-100"
+              className="truncate text-[13px] font-bold tracking-[0.06em] text-bone"
               style={{ fontFamily: 'var(--font-serif-jp)' }}
               data-testid="cpu-tell"
             >
@@ -546,11 +547,11 @@ export default function App() {
           </AnimatePresence>
           <p className="mt-0.5 truncate text-[10px]">
             {state.phase === 'cpuThinking' ? (
-              <span className="text-red-200">
+              <span className="text-crimson-light">
                 CPUが思考中… <span className="zawa">ざわ…</span> <span className="zawa zawa-2">ざわ…</span>
               </span>
             ) : (
-              <span className="text-white/45">
+              <span className="text-bone/40">
                 CPU ─ {SIDE_LABEL[cpuSide]} ／ 残り {state.cpuHand.length} 枚
               </span>
             )}
@@ -576,7 +577,7 @@ export default function App() {
 
       {/* ===== 場（バトルフィールド） ===== */}
       <main
-        className={`table-felt relative z-0 mx-3 my-1.5 flex min-h-0 flex-1 flex-col items-center justify-between rounded-2xl px-3 py-2 ${
+        className={`table-felt relative z-0 mx-3 my-1.5 flex min-h-0 flex-1 flex-col items-center justify-between rounded-lg px-3 py-2 ${
           state.phase === 'reveal' || state.phase === 'cpuThinking' ? 'heartbeat-glow' : ''
         }`}
         style={{ ['--beat' as string]: `${beatSec}s` }}
@@ -612,7 +613,7 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               className={`whitespace-nowrap text-sm font-bold tracking-wider drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] ${
-                state.phase === 'reveal' ? (state.revealed ? 'gold-text text-2xl' : 'animate-pulse text-red-200') : 'text-gold-light/90'
+                state.phase === 'reveal' ? (state.revealed ? 'gold-text text-2xl' : 'animate-pulse text-crimson') : 'text-gold-light/85'
               }`}
               style={{ fontFamily: 'var(--font-serif-jp)' }}
             >
@@ -684,10 +685,8 @@ export default function App() {
           whileTap={canSelect && state.selectedIdx !== null ? { scale: 0.97 } : undefined}
           onClick={confirmCard}
           disabled={!canSelect || state.selectedIdx === null}
-          className={`w-full rounded-xl border py-3 text-base font-bold tracking-wider transition-colors ${
-            canSelect && state.selectedIdx !== null
-              ? 'border-gold/80 bg-gradient-to-b from-gold-dark/70 to-black/80 text-gold-light shadow-[0_0_24px_rgba(227,183,78,0.3)]'
-              : 'border-white/10 bg-black/40 text-white/40'
+          className={`w-full rounded-md py-3 font-display text-[15px] font-semibold tracking-[0.22em] transition-colors ${
+            canSelect && state.selectedIdx !== null ? 'btn-brass' : 'border border-white/10 bg-black/55 text-bone/45'
           }`}
         >
           {canSelect
@@ -701,6 +700,7 @@ export default function App() {
       </footer>
 
       {/* ===== 演出レイヤー ===== */}
+      <div className="vignette z-[19]" />
       <ZawaLayer intensity={zawa} />
       {state.impact === 'clash' && <Lightning key={`bolt-${state.setNo}-${state.turn}`} />}
 
@@ -710,7 +710,7 @@ export default function App() {
           <motion.div
             key="intro"
             // 操作する要素が無いのでタッチは常に素通しにする（消え際に手札の操作を遮らない）
-            className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/75 px-6 text-center backdrop-blur-sm"
+            className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/85 px-6 text-center backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -719,16 +719,16 @@ export default function App() {
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 220, damping: 18 }}
-              className="gold-text text-6xl font-black"
-              style={{ fontFamily: 'var(--font-serif-jp)' }}
+              className="gold-text font-display text-6xl font-bold tracking-[0.12em]"
             >
               SET {state.setNo}
             </motion.p>
+            <div className="rule-brass mt-3 w-44" />
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className={`mt-3 flex items-center gap-2 text-xl font-bold ${isKing ? 'text-gold-light' : 'text-emerald-200'}`}
+              className={`mt-4 flex items-center gap-2 font-display text-xl font-semibold tracking-[0.14em] ${isKing ? 'text-gold-light' : 'text-bone'}`}
             >
               {isKing ? <Crown size={22} /> : <Link2 size={22} />}
               あなたは {SIDE_LABEL[state.playerSide]}
@@ -737,7 +737,7 @@ export default function App() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="mt-2 text-xs text-white/60"
+              className="mt-2 text-xs tracking-[0.1em] text-bone/50"
             >
               {isKing ? '後攻 ─ CPUの伏せ札を見てから出せ' : '先攻 ─ 先に1枚を伏せろ'}
             </motion.p>
@@ -746,7 +746,7 @@ export default function App() {
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.75 }}
-                className="mt-3 rounded-full border border-gold/70 bg-gold/10 px-3 py-1 text-xs font-bold text-gold-light"
+                className="mt-4 rounded-sm border border-gold/55 bg-gold/10 px-3 py-1 text-xs font-bold tracking-[0.08em] text-gold-light"
               >
                 {isKing ? 'CPUが奴隷側 ─ 王を討たれると CPU +2' : '奴隷で王を討てば 一気に +2'}
               </motion.p>
@@ -756,7 +756,7 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.9 }}
-                className="mt-3 text-xs text-red-200/90"
+                className="mt-3 text-xs tracking-[0.08em] text-crimson-light"
                 style={{ fontFamily: 'var(--font-serif-jp)' }}
                 data-testid="cpu-style"
               >
@@ -798,7 +798,7 @@ export default function App() {
 function Slot({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex aspect-[2/3] h-[14dvh] items-center justify-center">
-      <div className="absolute inset-0 rounded-[6%] border-2 border-dashed border-gold/25" />
+      <div className="absolute inset-0 rounded-[6%] border border-dashed border-gold/30 bg-black/25" />
       <AnimatePresence>{children}</AnimatePresence>
     </div>
   )

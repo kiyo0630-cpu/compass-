@@ -1,16 +1,30 @@
 @import "tailwindcss";
 
+/*
+ * 配色の方針（大人向け・ノワール調）
+ *   - 地は冷たい黒。色は「鈍い真鍮」と「深い赤（オックスブラッド）」の 2 色だけに絞る
+ *   - 光は 1 灯の吊りランプだけ。四隅は闇に落とす
+ * 色味を変えたいときは、まずこの @theme の値を調整する。
+ */
 @theme {
-  --color-blood: #9b1c2e;
-  --color-blood-dark: #4a0a12;
-  --color-gold: #d4af5a;
-  --color-gold-light: #f3dc9a;
-  --color-gold-dark: #8a6a24;
-  --color-ash: #1a1216;
-  --color-ash-light: #2a1e24;
-  --color-table: #0f2a1f;
+  --color-blood: #8a1626;
+  --color-blood-dark: #2a060b;
+  --color-crimson: #c4525f;       /* 赤の文字用。彩度を落としてピンクに転ばせない */
+  --color-crimson-light: #d39aa0;
+  --color-copper: #c9925a;
+  --color-gold: #a88b58;
+  --color-gold-light: #d8c7a0;
+  --color-gold-dark: #5a4624;
+  --color-ash: #0e0e10;
+  --color-ash-light: #1a1a1e;
+  --color-bone: #d7d1c5;
+  --color-iron: #8d949e;
+  --color-iron-dark: #1d2025;
+  --color-table: #0b0b0d;
   --font-serif-jp: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP",
     "Times New Roman", serif;
+  --font-display: "Bodoni 72", "Didot", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho",
+    "Noto Serif JP", Georgia, serif;
   --font-sans-jp: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo",
     "Noto Sans JP", system-ui, sans-serif;
 }
@@ -25,8 +39,8 @@ body,
 
 body {
   overflow: hidden; /* 画面シェイク中にスクロール領域が生まれないようにする */
-  background: #07040a;
-  color: #efe6d6;
+  background: #040405;
+  color: var(--color-bone);
   font-family: var(--font-sans-jp);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -35,58 +49,65 @@ body {
   touch-action: manipulation;
 }
 
-/* 地下ギャンブル場：薄暗い照明の揺らぎ */
+/* 地下の賭場：吊りランプ 1 灯と、足元にわずかに滲む赤 */
 .gamble-bg {
   background:
-    radial-gradient(60% 40% at 50% 0%, rgba(214, 150, 60, 0.22), transparent 70%),
-    radial-gradient(80% 50% at 50% 100%, rgba(120, 20, 40, 0.28), transparent 70%),
-    radial-gradient(120% 90% at 50% 50%, #1a0f14 0%, #0b0608 60%, #050305 100%);
+    radial-gradient(64% 30% at 50% -6%, rgba(196, 160, 104, 0.14), transparent 72%),
+    radial-gradient(90% 46% at 50% 110%, rgba(110, 14, 28, 0.2), transparent 72%),
+    linear-gradient(180deg, #0c0c0e 0%, #070708 52%, #030304 100%);
   position: relative;
 }
+/* ランプの揺らぎ */
 .gamble-bg::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(45% 35% at 50% 12%, rgba(255, 190, 90, 0.16), transparent 70%);
-  animation: lamp-flicker 4.2s ease-in-out infinite;
+  background: radial-gradient(40% 26% at 50% 4%, rgba(214, 178, 120, 0.1), transparent 72%);
+  animation: lamp-flicker 5.6s ease-in-out infinite;
 }
+/* フィルム粒子（背景にだけ乗せる） */
 .gamble-bg::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.015) 0px,
-      rgba(255, 255, 255, 0.015) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-  opacity: 0.6;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
 }
 @keyframes lamp-flicker {
-  0%, 100% { opacity: 0.85; }
-  8% { opacity: 0.55; }
-  12% { opacity: 0.95; }
-  40% { opacity: 0.7; }
-  55% { opacity: 1; }
-  70% { opacity: 0.6; }
-  78% { opacity: 0.9; }
+  0%, 100% { opacity: 0.9; }
+  9% { opacity: 0.6; }
+  13% { opacity: 1; }
+  42% { opacity: 0.75; }
+  58% { opacity: 1; }
+  71% { opacity: 0.65; }
+  79% { opacity: 0.92; }
 }
 
-/* 重厚なテーブル質感 */
+/* 画面全体の四隅を闇に落とす（カードや UI の上にも掛かる） */
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(124% 86% at 50% 46%, transparent 56%, rgba(0, 0, 0, 0.36) 84%, rgba(0, 0, 0, 0.7) 100%);
+}
+
+/* 黒いフェルトに真鍮の細いインレイ。中央だけランプに照らされ、わずかに赤が滲む */
 .table-felt {
   background:
-    radial-gradient(70% 60% at 50% 40%, rgba(40, 90, 60, 0.55), transparent 75%),
-    repeating-radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 6px),
-    linear-gradient(180deg, #123428 0%, #0b2119 60%, #071710 100%);
-  box-shadow:
-    inset 0 0 0 2px rgba(212, 175, 90, 0.35),
-    inset 0 0 0 6px rgba(70, 40, 20, 0.9),
-    inset 0 0 40px rgba(0, 0, 0, 0.8),
-    0 10px 30px rgba(0, 0, 0, 0.6);
+    radial-gradient(58% 46% at 50% 44%, rgba(120, 18, 32, 0.17), transparent 76%),
+    radial-gradient(78% 62% at 50% 40%, rgba(214, 196, 160, 0.05), transparent 72%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #151517 0%, #0c0c0e 58%, #060607 100%);
+  /* 縁取りは変数に持ち、鼓動の光（heartbeat-glow）が上書きしても消えないようにする */
+  --felt-inlay:
+    inset 0 0 0 1px rgba(168, 139, 88, 0.5),
+    inset 0 0 0 5px #08080a,
+    inset 0 0 0 6px rgba(168, 139, 88, 0.2),
+    inset 0 0 60px rgba(0, 0, 0, 0.92);
+  box-shadow: var(--felt-inlay), 0 14px 34px rgba(0, 0, 0, 0.75);
 }
 
 /* 3D フリップ */
@@ -94,17 +115,36 @@ body {
 .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .perspective { perspective: 900px; }
 
+/* 真鍮の文字：黄みを抑え、磨耗したような明暗 */
 .gold-text {
-  background: linear-gradient(180deg, #fff2c2 0%, #d4af5a 45%, #8a6a24 60%, #f3dc9a 100%);
+  background: linear-gradient(180deg, #efe4c8 0%, #b99d6a 46%, #6a5330 62%, #cdb98d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .blood-text {
-  background: linear-gradient(180deg, #ff6b7a 0%, #9b1c2e 50%, #4a0a12 100%);
+  background: linear-gradient(180deg, #cf4254 0%, #8a1626 52%, #3a070d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* 両端が闇に溶ける真鍮の罫線 */
+.rule-brass {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168, 139, 88, 0.75) 22%, rgba(216, 199, 160, 0.9) 50%, rgba(168, 139, 88, 0.75) 78%, transparent);
+}
+
+/* 黒い金属板のようなパネルとボタン */
+.plate {
+  background: linear-gradient(180deg, rgba(26, 26, 30, 0.92), rgba(8, 8, 10, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+.btn-brass {
+  border: 1px solid rgba(168, 139, 88, 0.85);
+  background: linear-gradient(180deg, rgba(90, 70, 36, 0.5) 0%, rgba(22, 18, 12, 0.92) 46%, rgba(6, 6, 7, 0.96) 100%);
+  color: var(--color-gold-light);
+  box-shadow: inset 0 1px 0 rgba(239, 228, 200, 0.16), 0 8px 22px rgba(0, 0, 0, 0.6);
 }
 
 @keyframes zawa {
@@ -121,10 +161,10 @@ body {
 .pulse-dash { animation: pulse-dash 1s ease-in-out infinite; }
 
 @keyframes heartbeat-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(155, 28, 46, 0); }
-  15% { box-shadow: 0 0 60px 10px rgba(155, 28, 46, 0.35); }
-  30% { box-shadow: 0 0 0 0 rgba(155, 28, 46, 0); }
-  45% { box-shadow: 0 0 40px 6px rgba(155, 28, 46, 0.25); }
+  0%, 100% { box-shadow: var(--felt-inlay, 0 0 0 0 transparent), 0 0 0 0 rgba(138, 22, 38, 0); }
+  15% { box-shadow: var(--felt-inlay, 0 0 0 0 transparent), 0 0 56px 8px rgba(138, 22, 38, 0.42); }
+  30% { box-shadow: var(--felt-inlay, 0 0 0 0 transparent), 0 0 0 0 rgba(138, 22, 38, 0); }
+  45% { box-shadow: var(--felt-inlay, 0 0 0 0 transparent), 0 0 36px 5px rgba(138, 22, 38, 0.3); }
 }
 .heartbeat-glow { animation: heartbeat-glow var(--beat, 1s) ease-out infinite; }
 

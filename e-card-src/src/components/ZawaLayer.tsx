@@ -52,7 +52,7 @@ export function ZawaLayer({ intensity }: { intensity: number }) {
         {items.map((z) => (
           <motion.span
             key={z.id}
-            className={`absolute whitespace-nowrap font-black ${z.red ? 'text-red-300' : 'text-white'}`}
+            className={`absolute whitespace-nowrap font-black ${z.red ? 'text-crimson' : 'text-bone'}`}
             style={{
               left: `${z.left}%`,
               top: `${z.top}%`,

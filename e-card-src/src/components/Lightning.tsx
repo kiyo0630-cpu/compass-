@@ -10,7 +10,7 @@ export function Lightning() {
       transition={{ duration: 1.1, times: [0, 0.04, 0.14, 0.2, 0.38, 0.5, 1], ease: 'linear' }}
       aria-hidden
     >
-      <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_48%,rgba(255,60,80,0.75),rgba(140,0,20,0.55)_55%,rgba(40,0,6,0.35)_100%)] mix-blend-screen" />
+      <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_48%,rgba(232,52,74,0.72),rgba(128,8,24,0.55)_55%,rgba(32,0,5,0.4)_100%)] mix-blend-screen" />
       <svg viewBox="0 0 100 180" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         <defs>
           <filter id="bolt-glow" x="-50%" y="-50%" width="200%" height="200%">
