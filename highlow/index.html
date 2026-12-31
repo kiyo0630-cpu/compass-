@@ -379,6 +379,7 @@ function draw(){
 let bet=null;   // {dir,amount,entry,t0,pair,rate}
 let prevPx=null;
 function fmtPx(v,pair){return v.toFixed(PAIRS[pair||state.pair].dec);}
+function shownPx(v,pair){return +fmtPx(v,pair);}   // 画面に出している桁に丸めたレート
 function renderPrice(px){
   const el=$('price');
   const s=fmtPx(px);
@@ -398,7 +399,7 @@ function tick(){
     $('ringNum').textContent=sec;
     $('ringFg').style.strokeDashoffset=(175.9*(1-Math.max(0,left)/EXPIRY_MS)).toFixed(1);
     const pl=$('plTag');
-    const diff=px-bet.entry;
+    const diff=shownPx(px,bet.pair)-shownPx(bet.entry,bet.pair);
     const winning=bet.dir==='high'?diff>0:diff<0;
     pl.className='tag '+(diff===0?'flat':winning?'win':'lose');
     pl.textContent=diff===0?'同値':(winning?'的中中 ':'外れ中 ')+(diff>0?'+':'')+(diff/PAIRS[state.pair].pip).toFixed(1)+'pips';
@@ -460,6 +461,9 @@ function place(dir){
 }
 function settle(px){
   const b=bet;bet=null;
+  // 判定は画面に出しているレート（通貨ペアごとの桁）で行う。丸める前の端数で比べると、
+  // 表示は同じレートなのに勝敗が付き、「引き分け（同値）」の設定が働かない
+  px=shownPx(px,b.pair);b.entry=shownPx(b.entry,b.pair);
   const diff=px-b.entry;
   let outcome,pl;
   if(diff===0){outcome=state.draw==='refund'?'draw':'lose';}
