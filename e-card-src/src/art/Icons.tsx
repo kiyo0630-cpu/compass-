@@ -1,5 +1,11 @@
 import { useOptionalImage } from './useOptionalImage'
 
+/*
+ * 勝敗の印（スコアボードと結果表示で使う）
+ * 可愛らしさは排し、紋章のような単色のシルエットにする。
+ *   天使 = 鈍い金の翼と光輪 / 悪魔 = 深い赤の角と髑髏
+ */
+
 /** 黄金の天使（勝利） */
 export function AngelIcon({ className = '' }: { className?: string }) {
   const img = useOptionalImage('angel.png')
@@ -8,25 +14,27 @@ export function AngelIcon({ className = '' }: { className?: string }) {
     <svg viewBox="0 0 64 64" className={className} aria-label="天使">
       <defs>
         <linearGradient id="angel-gold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff6cf" />
-          <stop offset="0.5" stopColor="#e3b74e" />
-          <stop offset="1" stopColor="#9a6f1c" />
+          <stop offset="0" stopColor="#f1e6c8" />
+          <stop offset="0.5" stopColor="#bfa36c" />
+          <stop offset="1" stopColor="#6d5530" />
         </linearGradient>
-        <radialGradient id="angel-halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="rgba(255,236,170,0.9)" />
-          <stop offset="1" stopColor="rgba(255,236,170,0)" />
+        <radialGradient id="angel-halo" cx="50%" cy="46%" r="50%">
+          <stop offset="0" stopColor="rgba(232,214,170,0.42)" />
+          <stop offset="1" stopColor="rgba(232,214,170,0)" />
         </radialGradient>
       </defs>
-      <circle cx="32" cy="32" r="30" fill="url(#angel-halo)" />
-      {/* 翼 */}
-      <path d="M30 34C22 20 10 18 4 24c6 2 8 6 8 10-4 0-6 2-8 6 6-2 12 0 16 4 2-4 6-8 10-10z" fill="url(#angel-gold)" />
-      <path d="M34 34c8-14 20-16 26-10-6 2-8 6-8 10 4 0 6 2 8 6-6-2-12 0-16 4-2-4-6-8-10-10z" fill="url(#angel-gold)" />
+      <circle cx="32" cy="32" r="31" fill="url(#angel-halo)" />
+      {/* 翼：外へ鋭く伸びる三段の羽 */}
+      <g fill="url(#angel-gold)">
+        <path d="M30 27 C22 15 11 12 2 16 C8 18 11 21 12.5 25 C8 24 5 25 2.5 28 C8 28 12 30 14.5 33.5 C11 33.5 9 35 7.5 38 C14 37 20 38 26 43 Z" />
+        <path d="M34 27 C42 15 53 12 62 16 C56 18 53 21 51.5 25 C56 24 59 25 61.5 28 C56 28 52 30 49.5 33.5 C53 33.5 55 35 56.5 38 C50 37 44 38 38 43 Z" />
+      </g>
       {/* 光輪 */}
-      <ellipse cx="32" cy="14" rx="9" ry="3" fill="none" stroke="#fff3c2" strokeWidth="2" />
-      {/* 頭と身体 */}
-      <circle cx="32" cy="23" r="6" fill="#fff0d0" />
-      <path d="M24 50c0-12 4-18 8-18s8 6 8 18z" fill="url(#angel-gold)" />
-      <path d="M26 50h12" stroke="#9a6f1c" strokeWidth="2" />
+      <ellipse cx="32" cy="12.5" rx="8" ry="2.6" fill="none" stroke="#f1e6c8" strokeWidth="1.6" />
+      {/* 顔のない像 */}
+      <circle cx="32" cy="22" r="5" fill="url(#angel-gold)" />
+      <path d="M25.5 54 C25.5 40 28 29.5 32 29.5 C36 29.5 38.5 40 38.5 54 Z" fill="url(#angel-gold)" />
+      <path d="M32 31 V54" stroke="#6d5530" strokeWidth="0.8" opacity="0.7" />
     </svg>
   )
 }
@@ -39,28 +47,32 @@ export function DemonIcon({ className = '' }: { className?: string }) {
     <svg viewBox="0 0 64 64" className={className} aria-label="悪魔">
       <defs>
         <linearGradient id="demon-blood" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ff5a6b" />
-          <stop offset="0.5" stopColor="#9b1c2e" />
-          <stop offset="1" stopColor="#3a0810" />
+          <stop offset="0" stopColor="#d24658" />
+          <stop offset="0.5" stopColor="#8a1626" />
+          <stop offset="1" stopColor="#3a070d" />
         </linearGradient>
         <radialGradient id="demon-aura" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="rgba(155,28,46,0.7)" />
-          <stop offset="1" stopColor="rgba(155,28,46,0)" />
+          <stop offset="0" stopColor="rgba(138,22,38,0.55)" />
+          <stop offset="1" stopColor="rgba(138,22,38,0)" />
         </radialGradient>
       </defs>
-      <circle cx="32" cy="32" r="30" fill="url(#demon-aura)" />
-      {/* 角 */}
-      <path d="M20 26c-6-6-8-14-4-20 2 8 6 12 10 14z" fill="url(#demon-blood)" />
-      <path d="M44 26c6-6 8-14 4-20-2 8-6 12-10 14z" fill="url(#demon-blood)" />
-      {/* 顔 */}
-      <path d="M18 28c0-8 6-12 14-12s14 4 14 12c0 10-4 16-6 22l-8 6-8-6c-2-6-6-12-6-22z" fill="#2a0810" stroke="url(#demon-blood)" strokeWidth="2" />
-      {/* 眼 */}
-      <path d="M22 30l8 3-8 3z" fill="#ff3b4e" />
-      <path d="M42 30l-8 3 8 3z" fill="#ff3b4e" />
-      {/* 牙 */}
-      <path d="M24 44h16l-2 4-3-3-3 5-3-5-3 3z" fill="#f0e6d6" />
-      {/* 血滴 */}
-      <path d="M48 46c0 4-4 8-4 12a4 4 0 008 0c0-4-4-8-4-12z" fill="url(#demon-blood)" />
+      <circle cx="32" cy="32" r="31" fill="url(#demon-aura)" />
+      {/* 山羊の角 */}
+      <g fill="url(#demon-blood)">
+        <path d="M22 26 C12 22 7 13 10 3 C13 12 19 17 27 20 Z" />
+        <path d="M42 26 C52 22 57 13 54 3 C51 12 45 17 37 20 Z" />
+      </g>
+      {/* 髑髏 */}
+      <path
+        d="M32 16 C22 16 16.5 22.5 16.5 31 C16.5 37 19 41 22.5 43.5 V50 Q22.5 53 25.5 53 H38.5 Q41.5 53 41.5 50 V43.5 C45 41 47.5 37 47.5 31 C47.5 22.5 42 16 32 16 Z"
+        fill="url(#demon-blood)"
+      />
+      {/* 眼窩・鼻孔・歯 */}
+      <path d="M20.5 30 L29 32.5 L27 38 Q22 38.5 20.5 34 Z" fill="#090203" />
+      <path d="M43.5 30 L35 32.5 L37 38 Q42 38.5 43.5 34 Z" fill="#090203" />
+      <path d="M32 38.5 L29.8 43.5 H34.2 Z" fill="#090203" />
+      <path d="M26.5 46.5 V53 M29.3 46.5 V53 M32 46.5 V53 M34.7 46.5 V53 M37.5 46.5 V53" stroke="#090203" strokeWidth="1.1" />
+      <path d="M24 46.5 H40" stroke="#090203" strokeWidth="1.1" />
     </svg>
   )
 }

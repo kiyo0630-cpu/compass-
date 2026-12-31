@@ -21,12 +21,12 @@ interface CardProps {
 export function Card({ type, faceUp, className = '', selected, dimmed, onClick, glow = null, peek = false }: CardProps) {
   const shadow =
     glow === 'gold'
-      ? '0 0 28px 6px rgba(227,183,78,0.55)'
+      ? '0 0 26px 4px rgba(200,170,115,0.5)'
       : glow === 'blood'
-        ? '0 0 28px 6px rgba(155,28,46,0.6)'
+        ? '0 0 26px 4px rgba(150,26,42,0.65)'
         : selected
-          ? '0 14px 30px rgba(0,0,0,0.7), 0 0 18px 2px rgba(227,183,78,0.45)'
-          : '0 8px 20px rgba(0,0,0,0.65)'
+          ? '0 16px 30px rgba(0,0,0,0.8), 0 0 16px 1px rgba(200,170,115,0.45)'
+          : '0 10px 22px rgba(0,0,0,0.8)'
 
   const lifting = peek && !faceUp
   const rotateY = faceUp ? 0 : lifting ? 154 : 180
@@ -42,7 +42,7 @@ export function Card({ type, faceUp, className = '', selected, dimmed, onClick, 
       type="button"
       onClick={onClick}
       disabled={!onClick}
-      className={`perspective relative block aspect-[2/3] shrink-0 ${className} ${onClick ? 'cursor-pointer' : 'cursor-default'} ${dimmed ? 'opacity-40' : ''}`}
+      className={`perspective relative block aspect-[2/3] shrink-0 ${className} ${onClick ? 'cursor-pointer' : 'cursor-default'} ${dimmed ? 'opacity-50' : ''}`}
       whileTap={onClick ? { scale: 0.96 } : undefined}
       initial={false}
       animate={{ y: selected ? -18 : lifting ? -4 : 0, scale: selected ? 1.06 : lifting ? 1.05 : 1 }}

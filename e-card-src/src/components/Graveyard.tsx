@@ -12,8 +12,8 @@ function PipRow({ label, cls, discarded }: { label: string; cls: string; discard
           key={i}
           className={`flex h-[15px] w-[11px] items-center justify-center rounded-[2px] text-[7px] font-bold leading-none ${
             i < discarded
-              ? 'border border-slate-400/70 bg-slate-700 text-slate-200 shadow-[0_0_4px_rgba(0,0,0,0.6)]'
-              : 'border border-dashed border-white/20 text-transparent'
+              ? 'border border-iron/60 bg-[#20242b] text-bone/85 shadow-[0_0_4px_rgba(0,0,0,0.6)]'
+              : 'border border-dashed border-white/15 text-transparent'
           }`}
         >
           市
@@ -26,9 +26,9 @@ function PipRow({ label, cls, discarded }: { label: string; cls: string; discard
 /** 捨て札（墓場）トラッカー：このセットで消費された市民を両者ぶん並べる */
 export function Graveyard({ discarded }: { discarded: number }) {
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-white/10 bg-black/35 px-1.5 py-1.5">
-      <span className="text-[8px] tracking-[0.2em] text-white/55">捨て札 市民</span>
-      <PipRow label="CPU" cls="text-red-300/80" discarded={discarded} />
+    <div className="flex flex-col gap-1 rounded-sm border border-gold/15 bg-black/45 px-1.5 py-1.5">
+      <span className="text-[8px] tracking-[0.2em] text-bone/50">捨て札 市民</span>
+      <PipRow label="CPU" cls="text-crimson/90" discarded={discarded} />
       <PipRow label="YOU" cls="text-gold/80" discarded={discarded} />
     </div>
   )
@@ -39,11 +39,11 @@ export function Odds({ cpuSide, remaining }: { cpuSide: Side; remaining: number 
   const n = Math.max(1, remaining)
   const pct = Math.round(100 / n)
   const tone =
-    pct >= 100 ? 'text-red-400' : pct >= 50 ? 'text-red-300' : pct >= 33 ? 'text-orange-300' : 'text-gold-light'
+    pct >= 100 ? 'text-[#dc4a5e]' : pct >= 50 ? 'text-crimson' : pct >= 33 ? 'text-copper' : 'text-gold-light'
   return (
-    <div className="flex flex-col items-center rounded-md border border-white/10 bg-black/35 px-2 py-1.5">
-      <span className="text-[8px] tracking-[0.15em] text-white/55">相手の{cpuSide === 'king' ? '王様' : '奴隷'}</span>
-      <span className={`text-lg font-black leading-tight ${tone} ${pct >= 50 ? 'animate-pulse' : ''}`}>1/{n}</span>
+    <div className="flex flex-col items-center rounded-sm border border-gold/15 bg-black/45 px-2 py-1.5">
+      <span className="text-[8px] tracking-[0.15em] text-bone/50">相手の{cpuSide === 'king' ? '王様' : '奴隷'}</span>
+      <span className={`font-display text-xl font-bold leading-tight ${tone} ${pct >= 50 ? 'animate-pulse' : ''}`}>1/{n}</span>
       <span className={`text-[10px] font-bold leading-none ${tone}`}>{pct >= 100 ? '確定' : `${pct}%`}</span>
     </div>
   )

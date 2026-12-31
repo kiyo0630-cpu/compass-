@@ -22,7 +22,7 @@ interface Props {
 const TITLE: Record<Outcome, { main: string; sub: string; cls: string }> = {
   win: { main: 'あなたの勝利！', sub: 'YOU WIN THIS SET', cls: 'gold-text' },
   lose: { main: 'あなたの敗北...', sub: 'YOU LOSE THIS SET', cls: 'blood-text' },
-  draw: { main: '引き分け', sub: 'DRAW', cls: 'text-white/80' },
+  draw: { main: '引き分け', sub: 'DRAW', cls: 'text-bone/80' },
 }
 
 /**
@@ -50,7 +50,7 @@ export function ResultOverlay({
 
   return (
     <motion.div
-      className={`absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/80 px-5 backdrop-blur-sm ${
+      className={`absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/[0.88] px-5 backdrop-blur-sm ${
         isPresent ? '' : 'pointer-events-none'
       }`}
       initial={{ opacity: 0 }}
@@ -61,7 +61,7 @@ export function ResultOverlay({
       {/* 天使／悪魔の演出 */}
       {kind === 'set' && outcome === 'win' && (
         <motion.div
-          className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_30%,rgba(227,183,78,0.35),transparent_70%)]"
+          className="absolute inset-0 bg-[radial-gradient(62%_46%_at_50%_26%,rgba(200,170,115,0.26),transparent_72%)]"
           initial={{ opacity: 0 }}
           animate={{ opacity: [0, 1, 0.7] }}
           transition={{ duration: 1.2 }}
@@ -69,7 +69,7 @@ export function ResultOverlay({
       )}
       {kind === 'set' && outcome === 'lose' && (
         <motion.div
-          className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_30%,rgba(155,28,46,0.45),transparent_70%)]"
+          className="absolute inset-0 bg-[radial-gradient(62%_46%_at_50%_26%,rgba(150,26,42,0.42),transparent_72%)]"
           initial={{ opacity: 0 }}
           animate={{ opacity: [0, 1, 0.8] }}
           transition={{ duration: 1.2 }}
@@ -82,30 +82,31 @@ export function ResultOverlay({
         transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
         className="relative flex w-full flex-col items-center"
       >
-        <p className="text-[11px] tracking-[0.3em] text-white/50">
+        <p className="font-display text-[11px] tracking-[0.42em] text-bone/45">
           SET {setNo} ／ TURN {turn}
         </p>
+        <div className="rule-brass mt-2 w-40 opacity-70" />
 
-        <div className="mt-1 flex items-center gap-3">
+        <div className="mt-3 flex items-center gap-3">
           {kind === 'set' && outcome === 'win' && <AngelIcon className="h-14 w-14" />}
           {kind === 'set' && outcome === 'lose' && <DemonIcon className="h-14 w-14" />}
           <h2
-            className={`${t.cls} whitespace-nowrap text-center text-[clamp(1.6rem,8.5vw,2.6rem)] font-black leading-none`}
+            className={`${t.cls} whitespace-nowrap text-center text-[clamp(1.6rem,8.5vw,2.6rem)] font-black leading-none tracking-[0.04em]`}
             style={{ fontFamily: 'var(--font-serif-jp)' }}
           >
             {isSetDraw ? '引き分け' : t.main}
           </h2>
         </div>
-        <p className="mt-1 text-xs tracking-[0.3em] text-white/50">{isSetDraw ? 'SET DRAW ─ 5ターン決着なし' : t.sub}</p>
+        <p className="mt-2 font-display text-[11px] tracking-[0.42em] text-bone/45">{isSetDraw ? 'SET DRAW ─ 5ターン決着なし' : t.sub}</p>
         {kind === 'set' && points >= 2 && (
           <motion.p
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: [0.4, 1.25, 1], opacity: 1 }}
             transition={{ delay: 0.45, duration: 0.5 }}
-            className={`mt-2 rounded-full border px-4 py-1 text-sm font-black tracking-wider ${
+            className={`mt-3 rounded-sm border px-4 py-1 text-sm font-bold tracking-[0.1em] ${
               outcome === 'win'
-                ? 'border-gold bg-gold/15 text-gold-light shadow-[0_0_18px_rgba(227,183,78,0.6)]'
-                : 'border-blood bg-blood/20 text-red-200 shadow-[0_0_18px_rgba(155,28,46,0.6)]'
+                ? 'border-gold-light/80 bg-gold/15 text-gold-light shadow-[0_0_16px_rgba(200,170,115,0.4)]'
+                : 'border-crimson/80 bg-blood/25 text-crimson-light shadow-[0_0_16px_rgba(150,26,42,0.55)]'
             }`}
           >
             {outcome === 'win' ? '奴隷が王を討った！ 一気に +2' : '奴隷に王を討たれた… CPU +2'}
@@ -115,34 +116,34 @@ export function ResultOverlay({
         {/* お互いのカード */}
         <div className="mt-5 flex w-full items-end justify-center gap-5">
           <div className="flex flex-col items-center gap-1.5">
-            <span className="text-[11px] tracking-widest text-red-300">CPU</span>
+            <span className="font-display text-[11px] tracking-[0.3em] text-crimson">CPU</span>
             <Card type={cpuCard} faceUp className="w-[32vw] max-w-[140px]" glow={outcome === 'lose' ? 'blood' : null} />
-            <span className="text-sm font-bold text-white/85">{CARD_LABEL[cpuCard].ja}</span>
+            <span className="text-sm font-semibold tracking-[0.3em] text-bone/80" style={{ fontFamily: 'var(--font-serif-jp)' }}>{CARD_LABEL[cpuCard].ja}</span>
           </div>
-          <div className="pb-7 text-2xl font-black text-white/40">VS</div>
+          <div className="pb-8 font-display text-lg tracking-[0.25em] text-bone/35">VS</div>
           <div className="flex flex-col items-center gap-1.5">
-            <span className="text-[11px] tracking-widest text-gold">YOU</span>
+            <span className="font-display text-[11px] tracking-[0.3em] text-gold">YOU</span>
             <Card type={playerCard} faceUp className="w-[32vw] max-w-[140px]" glow={outcome === 'win' ? 'gold' : null} />
-            <span className="text-sm font-bold text-white/85">{CARD_LABEL[playerCard].ja}</span>
+            <span className="text-sm font-semibold tracking-[0.3em] text-bone/80" style={{ fontFamily: 'var(--font-serif-jp)' }}>{CARD_LABEL[playerCard].ja}</span>
           </div>
         </div>
 
         {kind === 'set' && (
-          <p className="mt-4 text-sm text-white/70">
-            現在 <span className="gold-text font-bold">YOU {playerWins}</span>
-            <span className="mx-2 text-white/40">-</span>
-            <span className="blood-text font-bold">{cpuWins} CPU</span>
+          <p className="mt-4 font-display text-sm tracking-[0.14em] text-bone/60">
+            現在 <span className="gold-text text-base font-bold">YOU {playerWins}</span>
+            <span className="mx-2 text-bone/35">—</span>
+            <span className="blood-text text-base font-bold">{cpuWins} CPU</span>
           </p>
         )}
         {kind === 'turn' && (
-          <p className="mt-4 text-xs text-white/60">市民同士 ─ カードを破棄して次のターンへ</p>
+          <p className="mt-4 text-xs tracking-[0.08em] text-bone/55">市民同士 ─ カードを破棄して次のターンへ</p>
         )}
 
         <motion.button
           type="button"
           whileTap={{ scale: 0.96 }}
           onClick={onNext}
-          className="mt-5 w-full max-w-xs rounded-xl border border-gold/70 bg-gradient-to-b from-gold-dark/60 to-black/80 py-3.5 text-base font-bold tracking-wider text-gold-light shadow-[0_0_24px_rgba(227,183,78,0.25)]"
+          className="btn-brass mt-5 w-full max-w-xs rounded-md py-3.5 font-display text-[15px] font-semibold tracking-[0.2em]"
         >
           {nextLabel}
         </motion.button>

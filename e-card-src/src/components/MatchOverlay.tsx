@@ -33,14 +33,14 @@ export function MatchOverlay({ playerWon, history, onRestart }: Props) {
 
       {playerWon && (
         <motion.div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_50%_55%,rgba(255,235,160,0.55),transparent_70%)]"
-          animate={{ opacity: [0.4, 0.9, 0.4] }}
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(46%_34%_at_50%_62%,rgba(240,214,150,0.3),transparent_72%)]"
+          animate={{ opacity: [0.35, 0.85, 0.35] }}
           transition={{ duration: 2.4, repeat: Infinity }}
         />
       )}
       {!playerWon && (
         <motion.div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_50%,transparent_40%,rgba(80,0,10,0.75)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_50%,transparent_42%,rgba(52,2,8,0.7)_100%)]"
           animate={{ opacity: [0.7, 1, 0.7] }}
           transition={{ duration: 3, repeat: Infinity }}
         />
@@ -55,11 +55,12 @@ export function MatchOverlay({ playerWon, history, onRestart }: Props) {
           transition={{ delay: 0.6, duration: 0.8 }}
           className="text-center"
         >
-          <p className="text-xs tracking-[0.5em] text-white/70 drop-shadow">MATCH OVER</p>
-          <div className="mt-2 flex items-center justify-center gap-3">
+          <p className="font-display text-xs tracking-[0.6em] text-bone/70 drop-shadow">MATCH OVER</p>
+          <div className="rule-brass mx-auto mt-2 w-44 opacity-80" />
+          <div className="mt-3 flex items-center justify-center gap-3">
             {playerWon ? <AngelIcon className="h-16 w-16" /> : <DemonIcon className="h-16 w-16" />}
             <h2
-              className={`${playerWon ? 'gold-text' : 'blood-text'} whitespace-nowrap text-[clamp(2rem,11vw,3rem)] font-black leading-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]`}
+              className={`${playerWon ? 'gold-text' : 'blood-text'} whitespace-nowrap text-[clamp(2rem,11vw,3rem)] font-black leading-tight tracking-[0.06em] drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]`}
               style={{ fontFamily: 'var(--font-serif-jp)' }}
             >
               {playerWon ? '完全勝利' : '地下行き'}
@@ -73,24 +74,25 @@ export function MatchOverlay({ playerWon, history, onRestart }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.6, duration: 0.8 }}
-          className="w-full rounded-xl border border-white/15 bg-black/65 p-4 text-center backdrop-blur-sm"
+          className="plate w-full rounded-md border border-gold/30 p-4 text-center backdrop-blur-sm"
         >
-          <p className="whitespace-pre-line text-sm leading-relaxed text-white/85">
+          <p className="whitespace-pre-line text-sm leading-relaxed tracking-[0.04em] text-bone/85" style={{ fontFamily: 'var(--font-serif-jp)' }}>
             {playerWon
               ? '莫大な地下財宝はあなたのものだ。\n悪魔の囁きを退け、天使が微笑んだ。'
               : '鉄格子が閉まる音が響く。\n次に地上の光を見るのはいつになるか...'}
           </p>
-          <p className="mt-3 text-2xl font-black">
+          <div className="rule-brass mx-auto mt-3 w-32 opacity-60" />
+          <p className="mt-3 font-display text-2xl font-bold tracking-[0.1em]">
             <span className="gold-text">YOU {playerWins}</span>
-            <span className="mx-3 text-white/40">-</span>
+            <span className="mx-3 text-bone/35">—</span>
             <span className="blood-text">{cpuWins} CPU</span>
           </p>
-          <p className="mt-1 text-[11px] text-white/50">全 {history.length} セット</p>
+          <p className="mt-1 text-[11px] tracking-[0.2em] text-bone/45">全 {history.length} セット</p>
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={onRestart}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-gold/70 bg-gradient-to-b from-gold-dark/60 to-black/80 py-3.5 text-base font-bold tracking-wider text-gold-light"
+            className="btn-brass mt-4 flex w-full items-center justify-center gap-2 rounded-md py-3.5 font-display text-[15px] font-semibold tracking-[0.2em]"
           >
             <RotateCcw size={18} />
             もう一度挑む
