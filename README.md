@@ -13,7 +13,7 @@ GitHub Pages で公開している個人用 Web ページ群と、その生成�
 | `caffeine/` | **カフェイン時計** — 体内カフェイン量の時間推移 | 単一 HTML |
 | `subscriptions/` | **サブスク管理** — 契約中のサブスクを登録し、月額・年額換算と今後30日の支払いをスマホで確認。データは端末内（localStorage）に保存し、JSON/CSV で書き出せる | 単一 HTML |
 | `worktime/` | **勤務時間と報酬** — 毎日の勤務時間（または月のまとめ時間）を記録し、月合計と報酬（140時間以上で固定報酬、180時間超は時間単価、全額に消費税）を自動計算。ルールは設定で変更でき、データは端末内（localStorage）に保存し、JSON/CSV で書き出せる | 単一 HTML |
-| `highlow/` | **FX 10秒 HIGH&LOW** — 為替レートが10秒後に上がるか下がるかを当てるスマホ向けゲーム。購入金額（¥1,000〜¥50,000）やペイアウト率（1.88倍など）は実際のバイナリーオプションに合わせた仮想資金のデモ口座。レートは無料APIの実勢値を起点にした模擬配信で、残高・履歴は端末内（localStorage）に保存 | 単一 HTML |
+| `highlow/` | **FX 10秒 HIGH&LOW** — 為替レートが10秒後に上がるか下がるかを当てるスマホ向けゲーム。購入金額（¥1,000〜¥50,000）やペイアウト率（1.88倍など）は実際のバイナリーオプションに合わせた仮想資金のデモ口座。レートは Yahoo Finance のストリーミング配信（非公式の WebSocket）によるリアルタイムの実レートで、10秒後の実レートで判定する。市場の休場中や切断時は模擬レートに切り替わる（設定で無効化可）。残高・履歴は端末内（localStorage）に保存 | 単一 HTML |
 | `e-card-src/` → `e-card/` | **Eカード 極限心理戦** — カイジの E カード対 CPU。`e-card-src/` がソース、`e-card/` がビルド成果物。詳細は [e-card-src/README.md](e-card-src/README.md) | React + Vite + Tailwind |
 | `keiba/` | **競馬予想シミュレーター** — TARGET frontier JV データで市場確率の校正と特徴量検証。詳細は [keiba/README.md](keiba/README.md) | Python（numpy / pandas） |
 | `nikkei225-momentum/` | **日経225 月次モメンタム（株価データ）** — 構成銘柄の終値 CSV を毎営業日に自動更新する。運用本体は Google Drive 側。詳細は [nikkei225-momentum/README.md](nikkei225-momentum/README.md) | Python（yfinance / pandas） |
