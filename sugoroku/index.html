@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>はじめてすごろく 2027</title>
+<meta name="description" content="2027年の52週、毎週ひとつ「やったことのないこと」をやるためのすごろくボード。1マスに5案、無理な案は潰し、週に1マスずつ進んで12/31のゴールを目指します。データは端末内に保存されます。">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f4f8; --surface:#ffffff; --surface-2:#eef0f5;
+  --ink:#1c2130; --ink-2:#5b6478; --ink-3:#8d94a6; --rule:#e1e4ec;
+  --accent:#2f5bd6; --accent-ink:#2449ad; --accent-soft:rgba(47,91,214,.14);
+  --header:#1f2a44; --header-ink:#f3f5fb;
+  --ok:#2e7d4f; --ok-soft:rgba(46,125,79,.13);
+  --bad:#b4322a; --bad-soft:rgba(180,50,42,.10);
+  --gold:#9a5b00; --gold-soft:rgba(178,106,0,.15);
+  --road:#c3c9d8; --pawn:#e0452f;
+  --winter:#3b6ea8; --spring:#b8527c; --summer:#1a7f70; --autumn:#a85a14;
+  --c-f:#b85c00; --c-g:#23744a; --c-m:#6447c4; --c-b:#b93458; --c-w:#2267b8; --c-c:#5b6478;
+  --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo","Noto Sans JP",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --radius:14px;
+  --shadow:0 8px 28px rgba(20,30,60,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --bg:#111420; --surface:#1a1e2c; --surface-2:#242a3b;
+    --ink:#eceef5; --ink-2:#b2b9cb; --ink-3:#7c8498; --rule:#303748;
+    --accent:#6f8ff0; --accent-ink:#9db2f7; --accent-soft:rgba(111,143,240,.2);
+    --header:#161b2b; --header-ink:#f3f5fb;
+    --ok:#5fbf86; --ok-soft:rgba(95,191,134,.16);
+    --bad:#ec7b73; --bad-soft:rgba(236,123,115,.14);
+    --gold:#e0a24a; --gold-soft:rgba(224,162,74,.18);
+    --road:#3a4258; --pawn:#ff6a55;
+    --winter:#335f93; --spring:#a04a6e; --summer:#187264; --autumn:#955214;
+    --shadow:0 8px 28px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;padding:0 14px calc(92px + env(safe-area-inset-bottom));max-width:1180px;margin:0 auto}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+header{background:var(--header);color:var(--header-ink);margin:0 -14px 14px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header h1{font-size:19px;font-weight:700;letter-spacing:.04em}
+header h1 small{font-family:var(--mono);font-weight:600;font-size:15px;opacity:.75;margin-left:6px;letter-spacing:0}
+header .today{font-family:var(--mono);font-size:13px;opacity:.8}
+
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h2{font-size:13px;font-weight:600;color:var(--ink-2);letter-spacing:.06em;margin-bottom:10px}
+.top{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.top{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.top .card{margin-bottom:0}
+
+/* いまの状況 */
+.now{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.now .lbl{display:block;font-size:11px;color:var(--ink-2);letter-spacing:.06em}
+.now b{display:block;font-size:26px;line-height:1.25;font-weight:700}
+.now b small{font-size:13px;font-weight:500;color:var(--ink-2);margin-left:6px;font-family:var(--mono)}
+.now .num{text-align:right}
+.now .num b{font-family:var(--mono);color:var(--ok)}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .3s}
+.hint{font-size:12.5px;color:var(--ink-2)}
+.minis{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--ink-2)}
+.minis b{font-family:var(--mono);color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+
+.chip{flex:none;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;font-size:10.5px;font-weight:700;font-style:normal;color:#fff;line-height:1}
+.c-f{background:var(--c-f)} .c-g{background:var(--c-g)} .c-m{background:var(--c-m)} .c-b{background:var(--c-b)} .c-w{background:var(--c-w)} .c-c{background:var(--c-c)}
+
+/* 全体マップ */
+.map-grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;max-width:560px}
+.mc{aspect-ratio:1;min-width:0;border:0;border-radius:6px;background:var(--season-soft);font:600 10.5px/1 var(--mono);color:var(--ink-2);padding:0}
+.mc.done{background:var(--season);color:#fff}
+.mc.cur{outline:2.5px solid var(--pawn);outline-offset:1px}
+.mc.today{box-shadow:inset 0 -3px 0 var(--ink)}
+.map-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:11.5px;color:var(--ink-2)}
+.map-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.s-winter{--season:var(--winter);--season-soft:rgba(59,110,168,.17)}
+.s-spring{--season:var(--spring);--season-soft:rgba(184,82,124,.16)}
+.s-summer{--season:var(--summer);--season-soft:rgba(26,127,112,.17)}
+.s-autumn{--season:var(--autumn);--season-soft:rgba(168,90,20,.17)}
+.s-edge{--season:var(--header);--season-soft:var(--surface-2)}
+
+/* ボード */
+.board{--gap:16px;list-style:none;display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:var(--gap);margin:16px 0 18px}
+.sq{position:relative;display:flex;min-width:0;scroll-margin:90px 0 110px}
+.sq::after{content:"";position:absolute;background:var(--road);pointer-events:none}
+.sq.to-r::after{left:100%;top:50%;width:var(--gap);height:14px;margin-top:-7px;clip-path:polygon(0 32%,50% 32%,50% 0,100% 50%,50% 100%,50% 68%,0 68%)}
+.sq.to-l::after{right:100%;top:50%;width:var(--gap);height:14px;margin-top:-7px;clip-path:polygon(100% 32%,50% 32%,50% 0,0 50%,50% 100%,50% 68%,100% 68%)}
+.sq.to-d::after{top:100%;left:50%;height:var(--gap);width:14px;margin-left:-7px;clip-path:polygon(32% 0,32% 50%,0 50%,50% 100%,100% 50%,68% 50%,68% 0)}
+.sq-btn{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;background:var(--surface);border:1.5px solid var(--rule);border-radius:12px;overflow:hidden;padding:0;transition:box-shadow .15s,border-color .15s}
+button.sq-btn:hover{box-shadow:var(--shadow)}
+.sq-head{display:flex;align-items:center;gap:6px;padding:4px 8px;min-height:28px;background:var(--season);color:#fff}
+.wk{font:700 15px/1 var(--mono)}
+.dt{font:500 11px/1 var(--mono);opacity:.92;white-space:nowrap}
+.flag{margin-left:auto;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;background:#fff;color:var(--season);white-space:nowrap}
+.flag.done{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.85);padding:2px 5px}
+.flag + .flag{margin-left:0}
+.sq-body{display:block;padding:6px 8px 9px}
+.th{display:block;font-size:10.5px;font-weight:600;color:var(--season);letter-spacing:.04em;margin-bottom:3px}
+@media (prefers-color-scheme: dark){.th{color:var(--ink-2)}}
+.idea{display:flex;gap:5px;align-items:flex-start;padding:2.5px 0;font-size:11.5px;line-height:1.38}
+.idea .chip{width:15px;height:15px;font-size:9.5px;border-radius:4px;margin-top:.5px}
+.idea .t{min-width:0;overflow-wrap:anywhere}
+.idea.st-x .t{text-decoration:line-through;color:var(--ink-3)}
+.idea.st-x .chip{opacity:.35}
+.idea.st-p .t{font-weight:700;color:var(--gold)}
+.idea.st-d .t{font-weight:700;color:var(--ok)}
+.sq.is-done .sq-btn{border-color:var(--ok)}
+.sq.is-cur .sq-btn{border-color:var(--pawn);box-shadow:0 0 0 3px rgba(224,69,47,.2),var(--shadow)}
+.sq.flash .sq-btn{animation:flash .9s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 6px var(--accent-soft)}100%{box-shadow:0 0 0 0 transparent}}
+.sq-body.big{font-size:13px;font-weight:600;line-height:1.5;padding:12px 10px 14px}
+.sq-body.big small{display:block;margin-top:6px;font-size:11.5px;font-weight:500;color:var(--ink-2)}
+.pawn{position:absolute;top:-23px;left:50%;margin-left:-12px;width:24px;height:31px;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));animation:bob 1.6s ease-in-out infinite}
+.pawn *{fill:var(--pawn);stroke:#fff;stroke-width:1.4;stroke-linejoin:round}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (min-width:560px){
+  .idea{font-size:12.5px} .idea .chip{width:16px;height:16px;font-size:10px}
+  .th{font-size:11px}
+}
+
+/* ログ・その他 */
+ul.log{list-style:none}
+ul.log li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 0;border-top:1px solid var(--rule);font-size:14px}
+ul.log li:first-child{border-top:0}
+ul.log .w{font-family:var(--mono);font-size:12px;color:var(--ink-2);padding-top:2px;min-width:4.4em}
+ul.log .m{grid-column:2;font-size:12.5px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{font-size:13px;color:var(--ink-3)}
+details.card summary{font-size:13px;font-weight:600;color:var(--ink-2);letter-spacing:.06em;cursor:pointer}
+details.card[open] summary{margin-bottom:10px}
+details.card ol{padding-left:1.4em;font-size:13.5px;color:var(--ink)}
+details.card ol li{margin:4px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--rule);background:var(--surface-2);border-radius:10px;padding:9px 13px;font-size:13.5px;font-weight:600;min-height:40px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:12px;color:var(--ink-3);margin-top:8px}
+footer{font-size:12px;color:var(--ink-3);text-align:center;margin-top:16px}
+footer a{color:var(--accent-ink)}
+
+/* 下部ドック */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--rule);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.dock-in{display:grid;grid-template-columns:auto 1fr 1.25fr;gap:8px;max-width:560px;margin:0 auto}
+.dock .btn{min-height:46px;white-space:nowrap}
+
+/* マスの詳細シート */
+dialog{border:0;padding:0;background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:90dvh;margin:auto auto 0;border-radius:18px 18px 0 0;box-shadow:var(--shadow);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(10,14,28,.55)}
+@media (min-width:640px){dialog{margin:auto;border-radius:18px}}
+.sh-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--season);color:#fff}
+.sh-head .ttl{flex:1;min-width:0}
+.sh-head .ttl b{display:block;font-size:17px;line-height:1.3}
+.sh-head .ttl span{display:block;font-size:12px;opacity:.92}
+.sh-head button{flex:none;width:38px;height:38px;border-radius:10px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:17px;line-height:1}
+.sh-head button:disabled{opacity:.35;cursor:default}
+.sh-head button:focus-visible{outline-color:#fff}
+.sh-body{padding:6px 12px 12px;overflow-y:auto;overscroll-behavior:contain}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row .chip{width:22px;height:22px;font-size:12.5px;border-radius:6px}
+.row .t{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.row .sub{font-size:12px;color:var(--ink-2);margin-top:2px}
+.row.st-x .t{text-decoration:line-through;color:var(--ink-3)}
+.row.st-x .chip{opacity:.35}
+.row.st-p .t{font-weight:700;color:var(--gold)}
+.row.st-d .t{font-weight:700;color:var(--ok)}
+.row.roll{background:var(--gold-soft);box-shadow:0 0 0 6px var(--gold-soft);border-radius:6px}
+.acts{display:flex;gap:5px}
+.acts button{width:44px;height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--surface-2);display:grid;place-items:center;align-content:center;font-size:15px;line-height:1.1;color:var(--ink-2)}
+.acts button small{display:block;font-size:9.5px;font-weight:600;margin-top:2px}
+.acts button[data-act="x"][aria-pressed="true"]{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.acts button[data-act="p"][aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.acts button[data-act="d"][aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.lnk{border:0;background:none;color:var(--accent-ink);font-size:12.5px;font-weight:600;padding:4px 0;text-decoration:underline;text-underline-offset:2px}
+.field{display:block;margin-top:12px}
+.field span{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+.field input,.field textarea{width:100%;border:1px solid var(--rule);background:var(--surface-2);border-radius:10px;padding:9px 11px;font-size:16px}
+.field textarea{min-height:64px;resize:vertical;line-height:1.5}
+.sh-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
+#copyBox{width:100%;min-height:220px;border:1px solid var(--rule);background:var(--surface-2);border-radius:10px;padding:10px;font:12.5px/1.5 var(--mono)}
+
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--header);color:var(--header-ink);font-size:13.5px;padding:9px 14px;border-radius:99px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:calc(100% - 28px);text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+
+@media (prefers-reduced-motion: reduce){
+  .pawn{animation:none} .sq.flash .sq-btn{animation:none} .bar i,#toast{transition:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>はじめてすごろく<small>2027</small></h1>
+  <span class="today" id="todayLabel"></span>
+</header>
+
+<main>
+  <div class="top">
+    <section class="card" aria-label="いまの状況">
+      <div class="now">
+        <div><span class="lbl">コマの位置</span><b id="posLabel">スタート</b></div>
+        <div class="num"><span class="lbl">達成</span><b><span id="doneCount">0</span><small>/52週</small></b></div>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+      <p class="hint" id="calHint"></p>
+      <div class="minis">
+        <span>潰した案 <b id="xCount">0</b></span>
+        <span>入れ替え <b id="swapCount">0</b></span>
+        <span>控え案の残り <b id="reserveCount">0</b></span>
+      </div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <section class="card" aria-label="全体マップ">
+      <h2>全体マップ（1行＝13週）</h2>
+      <div class="map-grid" id="map"></div>
+      <div class="map-key">
+        <span><i style="background:var(--winter)"></i>冬</span>
+        <span><i style="background:var(--spring)"></i>春</span>
+        <span><i style="background:var(--summer)"></i>夏</span>
+        <span><i style="background:var(--autumn)"></i>秋</span>
+        <span>濃い色＝やった週</span>
+        <span>赤枠＝コマ</span>
+        <span>下線＝今日の週</span>
+      </div>
+    </section>
+  </div>
+
+  <ol class="board" id="board" aria-label="52週のすごろくボード"></ol>
+
+  <section class="card" id="logCard">
+    <h2>やったことログ</h2>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <details class="card">
+    <summary>遊び方</summary>
+    <ol>
+      <li>マスを押すと、その週の5案が開きます。</li>
+      <li>無理な案は「✕ 無理」で潰します。潰した案は「控え案に入れ替える」で別の案に替えられます。</li>
+      <li>やる案が決まったら「★ これ」。迷ったら「サイコロで決める」。</li>
+      <li>やったら「✓ やった」を押し、下の「1マス進む」でコマを次の週へ。</li>
+      <li>5案のほかに、自分の案を1つ足せます。ゴールは12/31です。</li>
+    </ol>
+  </details>
+
+  <details class="card">
+    <summary>データ（書き出し・読み込み・相談用コピー）</summary>
+    <div class="btns">
+      <button type="button" class="btn" id="copyBtn">状況をコピー</button>
+      <button type="button" class="btn" id="exportBtn">JSONを書き出す</button>
+      <button type="button" class="btn" id="importBtn">JSONを読み込む</button>
+      <button type="button" class="btn danger" id="resetBtn">最初からやり直す</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <p class="note">記録はこの端末のブラウザ内だけに保存されます。機種変更の前にJSONを書き出してください。「状況をコピー」は、潰した案とやったことを文章にしてクリップボードへ入れます（案の追加を相談するとき用）。</p>
+  </details>
+
+  <footer><a href="../">← コンパス手帳へ</a></footer>
+</main>
+
+<nav class="dock" aria-label="コマの操作">
+  <div class="dock-in">
+    <button type="button" class="btn" id="backBtn" aria-label="1マス戻る">◀ 戻る</button>
+    <button type="button" class="btn" id="hereBtn">コマのマスを開く</button>
+    <button type="button" class="btn primary" id="fwdBtn">1マス進む ▶</button>
+  </div>
+</nav>
+
+<dialog id="sheet" aria-labelledby="shTitle">
+  <div class="sh-head" id="shHead">
+    <button type="button" id="shPrev" aria-label="前の週">◀</button>
+    <div class="ttl"><b id="shTitle"></b><span id="shSub"></span></div>
+    <button type="button" id="shNext" aria-label="次の週">▶</button>
+    <button type="button" id="shClose" aria-label="閉じる">✕</button>
+  </div>
+  <div class="sh-body">
+    <div id="shRows"></div>
+    <label class="field"><span>自分の案を足す（任意）</span><input type="text" id="customIdea" maxlength="60" placeholder="例：行ってみたかったあの店に入る" autocomplete="off"></label>
+    <label class="field"><span>メモ（やってみた感想など）</span><textarea id="weekNote" maxlength="1000"></textarea></label>
+  </div>
+  <div class="sh-foot">
+    <button type="button" class="btn" id="diceBtn">🎲 サイコロで決める</button>
+    <button type="button" class="btn" id="placeBtn">ここにコマを置く</button>
+  </div>
+</dialog>
+
+<dialog id="copyDlg" aria-label="状況のテキスト">
+  <div class="sh-head s-edge">
+    <div class="ttl"><b>状況のテキスト</b><span>全選択してコピーしてください</span></div>
+    <button type="button" id="copyClose" aria-label="閉じる">✕</button>
+  </div>
+  <div class="sh-body"><textarea id="copyBox" readonly></textarea></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+const YEAR=2027, WEEKS_N=52, GOAL=WEEKS_N+1, STORE='sugoroku2027:v1';
+
+// 案の並びは必ず「食・出・創・体・変」の順。
+// 文言を書き換えると、その案だけ「潰した／やった」の印が外れて新しい案として出る。
+const CATS=[
+  {k:'f',chip:'食',name:'食べる'},
+  {k:'g',chip:'出',name:'出かける'},
+  {k:'m',chip:'創',name:'つくる・学ぶ'},
+  {k:'b',chip:'体',name:'からだ'},
+  {k:'w',chip:'変',name:'変化球'}
+];
+const CUSTOM_CAT={k:'c',chip:'自',name:'自分の案'};
+
+const WEEKS=[
+  ['正月・七草',['七草がゆを自分で作る','行ったことのない神社へ初詣','書き初めで今年の一字を書く','夜明け前に起きて日の出を見る','1年後の自分へ手紙を書く']],
+  ['鏡開き・成人の日',['鏡開きの餅でおしるこを作る','どんど焼きを見に行く','紙の日記を7日つける','ラジオ体操を毎朝7日続ける','ひとりカラオケに行く']],
+  ['大寒',['味噌を仕込む（寒仕込み）','始発電車で終点まで行く','百人一首を10首覚える','サウナと水風呂で「ととのう」','献血に行く']],
+  ['真冬',['うどんを粉から手打ちする','スケートリンクで滑る','かぎ針でコースターを編む','ボルダリングを体験する','金額は自由、寄付を1件する']],
+  ['節分・立春',['恵方巻きを自分で巻く','寺社の節分祭で豆まきに参加','消しゴムはんこを彫る','ヨガの体験レッスンを受ける','スマホなしで半日過ごす']],
+  ['梅・建国記念の日',['生チョコを手作りする','梅まつり・梅林を歩く','カリンバかウクレレで1曲弾く','市民プールで泳ぐ','普段見ないジャンルを映画館で']],
+  ['バレンタイン',['ガトーショコラを焼く','日帰りで雪を見に行く','鏡を見て自画像を描く','1日1万歩を7日続ける','紙の手紙で感謝を伝える']],
+  ['天皇誕生日',['餃子を皮から作る','酒蔵・醸造所を見学する','俳句を5句詠む','乗馬の体験レッスンを受ける','寄席で落語を生で聞く']],
+  ['ひな祭り',['桜餅を手作りする','いちご狩りに行く','陶芸体験でろくろを回す','縄跳びを毎日100回、7日','気になる習い事の体験に申し込む']],
+  ['啓蟄・3.11',['パンを生地からこねて焼く','早咲きの桜を見に行く','金継ぎで欠けた器を直す','ピラティスを体験する','避難所まで歩き、防災袋を作る']],
+  ['ホワイトデー',['クッキーを焼いて誰かに渡す','美術館の企画展にひとりで行く','フィルムカメラで1本撮り切る','10kmを歩き通す','不用品を10個手放す']],
+  ['春分・彼岸',['春彼岸のぼたもちを作る','行ったことのない隣町を歩く','水彩で春の花を描く','バッティングセンターで打つ','清掃ボランティアに参加する']],
+  ['桜',['花見弁当を作って持っていく','夜桜を見に行く','桜の写真で小さな写真集を作る','朝5時起きを7日続ける','「やらないことリスト」を書く']],
+  ['新年度',['山菜の天ぷらを揚げる','手漕ぎボートに乗る','ハーブを種から育て始める','自転車で30km走る','カウンターだけの店にひとりで入る']],
+  ['春らんまん',['たけのこを丸ごと茹でる','低山ハイクで山頂に立つ','短歌を3首詠んで投稿する','懸垂に挑戦する（1回から）','市民講座・公開講座を受ける']],
+  ['新緑',['チーズや卵の燻製を作る','藤・ネモフィラの名所へ行く','木工DIYで棚か箱を作る','ゴルフの打ちっぱなしに行く','読書会・勉強会に初参加する']],
+  ['昭和の日',['いちごジャムを煮る','潮干狩りに行く','自分のロゴ（家紋）をデザイン','5kmのタイムを計って走る','裁判を傍聴する']],
+  ['GW・八十八夜',['新茶を急須で淹れて飲み比べ','デイキャンプで焚き火をする','スケッチブックを持って写生へ','標高1000m超の山に登る','サイコロで行き先を決めて日帰り旅']],
+  ['母の日・愛鳥週間',['誰かのためにコース料理を作る','探鳥会・バードウォッチングへ','花を生ける（生け花・ブーケ）','ジムのパーソナル体験を受ける','理由なく誰かに花を贈る']],
+  ['初夏',['スパイスからカレーを作る','茶摘み・田植えを体験する','藍染め・草木染めを体験する','動画でダンスを1曲覚える','初めての競技を生で観戦する']],
+  ['小満',['ピザを生地から焼く','工場見学に行く','レザークラフトで小物を作る','SUP・カヤックを体験する','LT・スピーチの登壇を申し込む']],
+  ['衣替え',['らっきょうを漬ける','ホタルを見に行く','包丁を砥石で研ぐ','1週間エレベーターを使わない','服を3分の1手放す']],
+  ['芒種・梅しごと',['梅シロップか梅酒を仕込む','あじさいの名所を歩く','とんぼ玉・ガラス細工を体験','暗闇フィットネスを体験する','先延ばしの健診・歯科を受ける']],
+  ['入梅',['新生姜の甘酢漬けを作る','雨の日に科学館・博物館へ','ルービックキューブを揃える','瞑想を毎日10分、7日','ボードゲームカフェで初見の1本']],
+  ['夏至・父の日',['魚を一尾さばいて刺身にする','夏至の日の入りを見届ける','キャンドルを手作りして灯す','スクワット100回を7日','恩人に電話して30分話す']],
+  ['夏越の祓',['和菓子「水無月」を作る','夏越の祓で茅の輪をくぐる','上半期を1枚の年表にまとめる','体力テストをして記録を残す','半年以上会っていない人に会う']],
+  ['七夕',['流しそうめんの台を自作する','七夕まつりを見に行く','星座を5つ覚えて夜空で探す','連続500mを泳ぎ切る','浴衣を自分で着付けて出かける']],
+  ['夏本番へ',['果物からかき氷シロップを作る','滝・渓谷へ涼みに行く','うちわか風鈴を手作りする','ラフティングを体験する','神輿を担ぐ・祭りを手伝う']],
+  ['海の日',['夏野菜のピクルスを漬ける','海の日に海で泳ぐ','大人の自由研究を1つやる','サーフィンを体験する','フェリー・水上バスで船旅']],
+  ['土用・花火',['うなぎを炭火で焼いてみる','花火大会を現地で見る','手持ち花火を長時間露光で撮る','早朝登山でご来光を見る','屋形船・川床で夕涼み']],
+  ['盛夏',['ジンジャーシロップを作る','テントで一泊する','絵日記を7日つける','シュノーケリングで魚を見る','盆踊りの輪に入って踊る']],
+  ['山の日・流星群',['わらび餅を作る','山頂でコーヒーを淹れる','ペルセウス座流星群を数える','砂浜を裸足で走る','戦争の資料館・語りに触れる']],
+  ['お盆',['精進料理を一食つくる','灯籠流し・送り火を見に行く','家系図を作る','夜明けの朝焼けサイクリング','古い写真をデータ化して家族に送る']],
+  ['処暑',['トマトソースを瓶詰めで仕込む','桃・ぶどう・梨の果物狩り','はんだ付けで電子工作キット','スカッシュなど初のラケット競技','お化け屋敷にひとりで入る']],
+  ['防災の日',['非常食だけで1日過ごす','防災体験館で起震車に乗る','ロープの結び方を5つ覚える','救命講習（AED）を受ける','伝言ダイヤル171を家族と試す']],
+  ['重陽',['生栗から栗ご飯を炊く','稲刈り体験・棚田を見に行く','手話で自己紹介を覚える','ラン/ウォークの大会に申し込む','行ったことのない国の料理店へ']],
+  ['中秋の名月',['月見団子を作る','中秋の名月の月の出を見に行く','月を写真に撮る','夜に10km歩く（ナイトウォーク）','茶道体験でお茶を点てる']],
+  ['敬老の日・秋分',['さんまを七輪で焼く','彼岸花の群生地へ行く','秋の七草を探して全部覚える','ハーフ（21km）を歩くか走る','年長者の昔話を録音して残す']],
+  ['実りの秋',['新米を土鍋で炊く','芋掘り・栗拾いに行く','音声か動画を1本録って公開','弓道・アーチェリーを体験する','ひとりで演劇・ミュージカルを観る']],
+  ['読書の秋',['豆乳から豆腐を作る','ローカル線で車窓の旅','積ん読でいちばん厚い本を読了','社交ダンス・サルサを体験する','フードバンクに寄付・手伝い']],
+  ['スポーツの日',['そばを打つ','紅葉の始まりを見に高原へ','プラモデルを1体完成させる','モルック・ピックルボール体験','オンライン英会話で30分話す']],
+  ['秋晴れ',['焚き火か土鍋で焼き芋を作る','古本まつり・古書店街を歩く','ペン習字・カリグラフィーを7日','自転車で50km走る','1日お金を1円も使わない']],
+  ['霜降',['干し柿を吊るす','城・城跡を歩く','かぼちゃでランタンを彫る','朝ランを7日連続','骨董市・蚤の市で一品買う']],
+  ['ハロウィン・文化の日',['パンプキンパイを焼く','文化の日に博物館・美術館へ','水墨画を1枚描く','太極拳・気功を体験する','仮装してハロウィンに参加する']],
+  ['立冬',['キムチを仕込む','工場夜景・夜景スポットへ','落ち葉と木の実でリースを作る','紅葉の山を登る','髪型を大きく変える']],
+  ['酉の市',['ワインとチーズの飲み比べ会','酉の市で熊手を買う','作曲アプリで1曲作る','キックボクシングを体験する','ひとりでコース料理のランチ']],
+  ['勤労感謝の日',['おでんを出汁から仕込む','イルミネーションを見に行く','来年の手帳・カレンダーを自作','壁倒立30秒に挑戦する','お世話になった人へ感謝状を書く']],
+  ['師走の入口',['シュトーレンを焼く','クリスマスマーケットに行く','アドベントカレンダーを自作','トランポリンパークで跳ぶ','自分が幹事で集まりを企画する']],
+  ['大雪',['大根を干して切り干しを作る','日帰り温泉で朝風呂に入る','年賀状を版画か手描きで作る','毎晩15分ストレッチを7日','サブスクと固定費を全部見直す']],
+  ['ふたご座流星群',['ゆずでジャムかポン酢を作る','ふたご座流星群を郊外で見る','しめ縄・正月飾りを手作りする','スキー・スノーボードに行く','今年のベスト10を誰かに発表']],
+  ['冬至',['冬至かぼちゃ（いとこ煮）を作る','ゆず湯のある銭湯へ行く','クリスマスカードを手作りで送る','冬至の日の出と日の入りを見る','窓と換気扇を本気で大掃除']],
+  ['クリスマス・年の瀬',['丸鶏でローストチキンを焼く','年末の市場で正月の買い出し','52週のふり返りアルバムを作る','杵と臼で餅つきをする','匿名サンタで誰かに贈り物']]
+];
+
+// 潰した案の差し替え用（季節を問わないもの）。同じ分類から順に使う。
+const RESERVE={
+  f:['出汁を昆布と鰹節から引く','ヨーグルトを自家製で仕込む','コーヒー豆を自分で焙煎する','未知の国の料理を1品作る','ラーメンをスープから作る','生クリームからバターを作る','麹から甘酒を作る','ぬか床を始める','食べたことのない食材を買って料理','グラノーラを自分で焼く'],
+  g:['行ったことのない銭湯に入る','路線バスを終点まで乗る','近所の史跡・石碑を巡る','展望台・タワーに登る','動物園・水族館にひとりで行く','朝市・直売所で買い物する','川沿いを河口まで歩く','知らない駅で降りて商店街を歩く','道の駅をはしごする','御朱印を集め始める'],
+  m:['初めての言語で小さな道具を作る','折り紙で難しい作品を1つ折る','外国語のあいさつを10個覚える','500ピースのジグソーを完成','切り絵を1枚作る','手品を1つ覚えて披露する','4コマ漫画を描く','2000字の短編小説を書き上げる','囲碁・将棋・チェスを覚えて1局','1分の短編動画を撮って編集する'],
+  b:['プランクを毎日、7日で記録更新','腕立て30回連続に挑戦する','フットサル・バスケに個人参加','卓球場で1時間打つ','長い石段を登り切る','前屈で手のひらを床につける挑戦','スケボー・インラインに乗る','ストレッチ専門店で施術を受ける','水中ウォーキングを30分','朝の散歩を毎日30分、7日'],
+  w:['24時間SNSを開かない','自分史の年表を書く','利き手と逆の手で1日過ごす','クラウドファンディングを支援','着たことのない色の服で出かける','ラジオ・雑誌に投稿する','図書館で一番読まない棚から1冊','近場のホテルにひとりで泊まる','占い・手相を見てもらう','得意なことを誰かに教える会を開く']
+};
+
+/* ---------- 小道具 ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36);}
+const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function weekStart(n){return new Date(YEAR,0,1+7*(n-1));}
+function weekEnd(n){return new Date(YEAR,0,7*n);}
+const md=d=>(d.getMonth()+1)+'/'+d.getDate();
+const range=n=>md(weekStart(n))+'–'+md(weekEnd(n));
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// 今日がボード上のどのマスか（0=スタート前, 1〜52=週, 53=ゴール）
+function calendarPos(now){
+  const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const diff=Math.round((t-new Date(YEAR,0,1))/864e5);
+  if(diff<0)return 0;
+  if(diff>=WEEKS_N*7)return GOAL;
+  return Math.floor(diff/7)+1;
+}
+function season(n){
+  const m=weekStart(n).getMonth()+1;
+  return m<=2||m===12?'winter':m<=5?'spring':m<=8?'summer':'autumn';
+}
+function posName(p){return p<=0?'スタート':p>=GOAL?'ゴール':'第'+p+'週';}
+
+const RKEY={};
+for(const c of CATS)RESERVE[c.k].forEach(t=>{RKEY['r'+c.k+'.'+hash(t)]={cat:c,text:t};});
+const RESERVE_TOTAL=Object.keys(RKEY).length;
+
+/* ---------- 保存 ---------- */
+// s: 案キー→1(無理)/2(これ)/3(やった)、swap: 元の案キー→控え案キー、at: やった日
+function blank(){return {v:1,pos:0,s:{},swap:{},custom:{},note:{},at:{}};}
+function clean(raw){
+  const st=blank();
+  if(!raw||typeof raw!=='object')return st;
+  const p=Number(raw.pos);
+  if(Number.isInteger(p)&&p>=0&&p<=GOAL)st.pos=p;
+  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
+  for(const [k,v] of Object.entries(obj(raw.s)))if(v===1||v===2||v===3)st.s[k]=v;
+  for(const [k,v] of Object.entries(obj(raw.swap)))if(typeof v==='string'&&RKEY[v])st.swap[k]=v;
+  for(const [k,v] of Object.entries(obj(raw.custom)))if(typeof v==='string'&&v.trim())st.custom[k]=v.slice(0,60);
+  for(const [k,v] of Object.entries(obj(raw.note)))if(typeof v==='string'&&v)st.note[k]=v.slice(0,1000);
+  for(const [k,v] of Object.entries(obj(raw.at)))if(typeof v==='string')st.at[k]=v.slice(0,10);
+  return st;
+}
+let state=blank();
+let storageOk=true;
+try{state=clean(JSON.parse(localStorage.getItem(STORE)));}catch(e){state=blank();}
+function save(){
+  try{localStorage.setItem(STORE,JSON.stringify(state));storageOk=true;}
+  catch(e){if(storageOk)toast('この端末には保存できませんでした');storageOk=false;}
+}
+
+/* ---------- 案 ---------- */
+function slots(n){
+  const out=CATS.map((c,i)=>{
+    const text=WEEKS[n-1][1][i];
+    const origKey='w'+n+c.k+'.'+hash(text);
+    const r=state.swap[origKey];
+    if(r&&RKEY[r])return {cat:RKEY[r].cat,text:RKEY[r].text,key:r,origKey,swapped:true};
+    return {cat:c,text,key:origKey,origKey,swapped:false};
+  });
+  const cu=(state.custom[n]||'').trim();
+  if(cu)out.push({cat:CUSTOM_CAT,text:cu,key:'c'+n,custom:true});
+  return out;
+}
+const st=key=>state.s[key]||0;
+const ST_CLS=['','st-x','st-p','st-d'];
+const ST_MARK=['','','★ ','✓ '];
+const weekDone=n=>slots(n).some(s=>st(s.key)===3);
+function setStatus(n,key,val){
+  if(st(key)===val){delete state.s[key];delete state.at[key];}
+  else{
+    if(val===2)for(const s of slots(n))if(s.key!==key&&st(s.key)===2)delete state.s[s.key];
+    state.s[key]=val;
+    if(val===3)state.at[key]=ymd(new Date());else delete state.at[key];
+  }
+  save();
+}
+function freeReserve(catKey){
+  const used=new Set(Object.values(state.swap));
+  const free=k=>!used.has(k)&&!state.s[k];
+  const same=RESERVE[catKey].map(t=>'r'+catKey+'.'+hash(t)).find(free);
+  return same||Object.keys(RKEY).find(free)||null;
+}
+const reserveLeft=()=>{
+  const used=new Set(Object.values(state.swap));
+  return Object.keys(RKEY).filter(k=>!used.has(k)&&!state.s[k]).length;
+};
+
+/* ---------- ボード ---------- */
+const board=$('board'), mapEl=$('map');
+const PAWN='<svg class="pawn" viewBox="0 0 24 31" aria-hidden="true"><path d="M5 27c0-7 3-9 4.6-13h4.8C16 18 19 20 19 27z"/><circle cx="12" cy="8" r="5.6"/><rect x="3" y="25.5" width="18" height="4" rx="1.6"/></svg>';
+let calPos=calendarPos(new Date());
+
+function ideaHTML(s){
+  const v=st(s.key);
+  return '<span class="idea '+ST_CLS[v]+'"><i class="chip c-'+s.cat.k+'">'+s.cat.chip+'</i><span class="t">'+ST_MARK[v]+esc(s.text)+'</span></span>';
+}
+function cellClass(i){
+  let c='sq '+(i===0||i===GOAL?'s-edge':'s-'+season(i));
+  if(i===state.pos)c+=' is-cur';
+  if(i>=1&&i<=WEEKS_N&&weekDone(i))c+=' is-done';
+  return c;
+}
+function cellHTML(i){
+  const pawn=i===state.pos?PAWN:'';
+  if(i===0)return '<div class="sq-btn"><span class="sq-head"><b class="wk">START</b><span class="dt">1/1</span></span><span class="sq-body big">2027年、52個の「はじめて」へ出発<small>週に1マスずつ進む</small></span></div>'+pawn;
+  if(i===GOAL){
+    const d=doneWeeks();
+    return '<button type="button" class="sq-btn" data-goal="1"><span class="sq-head"><b class="wk">GOAL</b><span class="dt">12/31</span>'+(calPos===GOAL?'<span class="flag">今日</span>':'')+'</span><span class="sq-body big">年越しそばと除夜の鐘で、52週をふり返る<small>ここまでの「はじめて」 '+d+'個</small></span></button>'+pawn;
+  }
+  const sl=slots(i);
+  let flags='';
+  if(i===calPos)flags+='<span class="flag">今週</span>';
+  if(sl.some(s=>st(s.key)===3))flags+='<span class="flag done">済</span>';
+  return '<button type="button" class="sq-btn" data-n="'+i+'">'+
+    '<span class="sq-head"><b class="wk"><span class="vh">第</span>'+i+'<span class="vh">週</span></b><span class="dt">'+range(i)+'</span>'+flags+'</span>'+
+    '<span class="sq-body"><span class="th">'+esc(WEEKS[i-1][0])+'</span>'+sl.map(ideaHTML).join('')+'</span></button>'+pawn;
+}
+function renderBoard(){
+  let h='';
+  for(let i=0;i<=GOAL;i++)h+='<li class="'+cellClass(i)+'" data-i="'+i+'">'+cellHTML(i)+'</li>';
+  board.innerHTML=h;
+  layout();
+}
+function refreshCell(i){
+  const el=board.children[i];
+  if(!el)return;
+  const dir=['to-r','to-l','to-d'].filter(c=>el.classList.contains(c)).join(' ');
+  el.className=cellClass(i)+(dir?' '+dir:'');
+  el.innerHTML=cellHTML(i);
+}
+let lastCols=0;
+function layout(){
+  const w=board.clientWidth;
+  const cols=w<560?2:w<860?3:w<1120?4:5;
+  lastCols=cols;
+  board.style.setProperty('--cols',cols);
+  const cells=board.children, total=cells.length;
+  for(let i=0;i<total;i++){
+    const r=Math.floor(i/cols), k=i%cols, ltr=r%2===0;
+    const el=cells[i];
+    el.style.gridRow=r+1;
+    el.style.gridColumn=(ltr?k:cols-1-k)+1;
+    el.classList.remove('to-r','to-l','to-d');
+    if(i<total-1)el.classList.add(k===cols-1?'to-d':ltr?'to-r':'to-l');
+  }
+}
+function goTo(i,flash){
+  const el=board.children[i];
+  if(!el)return;
+  el.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'center'});
+  if(flash){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
+}
+
+/* ---------- 上部の集計・マップ・ログ ---------- */
+function doneWeeks(){let c=0;for(let n=1;n<=WEEKS_N;n++)if(weekDone(n))c++;return c;}
+function renderMap(){
+  let h='';
+  for(let n=1;n<=WEEKS_N;n++){
+    let c='mc s-'+season(n);
+    if(weekDone(n))c+=' done';
+    if(n===state.pos)c+=' cur';
+    if(n===calPos)c+=' today';
+    h+='<button type="button" class="'+c+'" data-n="'+n+'" aria-label="第'+n+'週へ移動">'+n+'</button>';
+  }
+  mapEl.innerHTML=h;
+}
+function renderStats(){
+  const p=state.pos, d=doneWeeks();
+  $('posLabel').innerHTML=esc(posName(p))+(p>=1&&p<=WEEKS_N?'<small>'+range(p)+'</small>':p===0?'<small>1/1</small>':'<small>12/31</small>');
+  $('doneCount').textContent=d;
+  $('barFill').style.width=(d/WEEKS_N*100)+'%';
+  let x=0;
+  for(const v of Object.values(state.s))if(v===1)x++;
+  $('xCount').textContent=x;
+  $('swapCount').textContent=Object.keys(state.swap).length;
+  $('reserveCount').textContent=reserveLeft()+'/'+RESERVE_TOTAL;
+  let hint;
+  if(calPos===0)hint='2027年1月1日がスタートです。';
+  else if(calPos===GOAL)hint='今日はゴールの日（12/31）以降です。';
+  else hint='カレンダーでは今日は第'+calPos+'週（'+range(calPos)+'）です。';
+  if(calPos>=1){
+    const gap=calPos-p;
+    if(gap>0)hint+='コマはその'+gap+'マス手前にいます。';
+    else if(gap<0)hint+='コマはその'+(-gap)+'マス先にいます。';
+    else hint+='コマも同じマスにいます。';
+  }
+  $('calHint').textContent=hint;
+  $('backBtn').disabled=p<=0;
+  $('fwdBtn').disabled=p>=GOAL;
+  $('fwdBtn').textContent=p===WEEKS_N?'ゴールへ進む ▶':p>=GOAL?'ゴール済み':'1マス進む ▶';
+  $('hereBtn').textContent=p>=1&&p<=WEEKS_N?'第'+p+'週を開く':'コマの場所へ';
+}
+function renderLog(){
+  let h='';
+  for(let n=1;n<=WEEKS_N;n++){
+    const done=slots(n).filter(s=>st(s.key)===3);
+    if(!done.length)continue;
+    const note=(state.note[n]||'').trim();
+    h+='<li><span class="w">第'+n+'週</span><span>'+done.map(s=>'<i class="chip c-'+s.cat.k+'" style="vertical-align:-3px;margin-right:5px">'+s.cat.chip+'</i>'+esc(s.text)).join('<br>')+'</span>'+(note?'<span class="m">'+esc(note)+'</span>':'')+'</li>';
+  }
+  $('log').innerHTML=h||'<li class="empty" style="display:block">まだありません。マスを開いて、最初の「✓ やった」を付けましょう。</li>';
+}
+function renderAll(){renderBoard();renderMap();renderStats();renderLog();}
+function afterChange(n){refreshCell(n);refreshCell(GOAL);renderMap();renderStats();renderLog();}
+
+/* ---------- コマ ---------- */
+function movePawn(to){
+  to=Math.max(0,Math.min(GOAL,to));
+  if(to===state.pos)return;
+  const from=state.pos;
+  state.pos=to;save();
+  refreshCell(from);refreshCell(to);renderMap();renderStats();
+  goTo(to,true);
+  toast(to===GOAL?'ゴール！ 1年おつかれさまでした':posName(to)+'へ進みました');
+}
+
+/* ---------- 詳細シート ---------- */
+const sheet=$('sheet');
+let openN=0, rolling=false;
+function rowsHTML(n){
+  return slots(n).map(s=>{
+    const v=st(s.key);
+    let sub='';
+    if(s.swapped)sub+='控え案 ・ <button type="button" class="lnk" data-act="unswap">元の案に戻す</button>';
+    if(v===1&&!s.custom)sub+=(sub?' ・ ':'')+'<button type="button" class="lnk" data-act="swap">控え案に入れ替える</button>';
+    if(s.custom)sub+='自分の案';
+    const b=(act,val,icon,label,title)=>'<button type="button" data-act="'+act+'" aria-pressed="'+(v===val)+'" aria-label="'+title+'">'+icon+'<small>'+label+'</small></button>';
+    return '<div class="row '+ST_CLS[v]+'" data-key="'+esc(s.key)+'"'+(s.origKey?' data-orig="'+esc(s.origKey)+'"':'')+' data-cat="'+s.cat.k+'">'+
+      '<i class="chip c-'+s.cat.k+'" title="'+s.cat.name+'">'+s.cat.chip+'</i>'+
+      '<div><div class="t">'+esc(s.text)+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>'+
+      '<div class="acts">'+b('x',1,'✕','無理','無理（潰す）')+b('p',2,'★','これ','今週はこれにする')+b('d',3,'✓','やった','やった')+'</div></div>';
+  }).join('');
+}
+function fillSheet(n){
+  openN=n;
+  $('shHead').className='sh-head s-'+season(n);
+  $('shTitle').textContent='第'+n+'週 '+WEEKS[n-1][0];
+  $('shSub').textContent=YEAR+'年 '+md(weekStart(n))+'〜'+md(weekEnd(n))+(n===calPos?'（今週）':'');
+  $('shRows').innerHTML=rowsHTML(n);
+  $('customIdea').value=state.custom[n]||'';
+  $('weekNote').value=state.note[n]||'';
+  $('shPrev').disabled=n<=1;
+  $('shNext').disabled=n>=WEEKS_N;
+  $('placeBtn').disabled=n===state.pos;
+  $('placeBtn').textContent=n===state.pos?'コマはここ':'ここにコマを置く';
+}
+function openSheet(n){
+  fillSheet(n);
+  if(!sheet.open)sheet.showModal();
+  sheet.querySelector('.sh-body').scrollTop=0;
+}
+function rowAction(row,act){
+  const n=openN, key=row.dataset.key, orig=row.dataset.orig;
+  if(act==='x')setStatus(n,key,1);
+  else if(act==='p')setStatus(n,key,2);
+  else if(act==='d')setStatus(n,key,3);
+  else if(act==='swap'){
+    const r=freeReserve(row.dataset.cat);
+    if(!r){toast('控え案を使い切りました');return;}
+    state.swap[orig]=r;save();
+    toast('控え案に入れ替えました');
+  }else if(act==='unswap'){
+    delete state.s[state.swap[orig]];delete state.at[state.swap[orig]];
+    delete state.swap[orig];save();
+  }
+  $('shRows').innerHTML=rowsHTML(n);
+  afterChange(n);
+  const again=$('shRows').querySelector('[data-key="'+CSS.escape(act==='swap'?state.swap[orig]:act==='unswap'?orig:key)+'"] [data-act="'+(act==='swap'||act==='unswap'?'x':act)+'"]');
+  if(again)again.focus();
+}
+function rollDice(){
+  if(rolling)return;
+  const n=openN;
+  const cand=slots(n).filter(s=>st(s.key)===0||st(s.key)===2);
+  if(!cand.length){toast('残っている案がありません');return;}
+  const pick=cand[Math.floor(Math.random()*cand.length)];
+  const finish=()=>{
+    rolling=false;$('diceBtn').disabled=false;
+    if(openN!==n)return;
+    if(st(pick.key)!==2)setStatus(n,pick.key,2);
+    $('shRows').innerHTML=rowsHTML(n);
+    afterChange(n);
+    toast('🎲 '+pick.text);
+  };
+  if(reduceMotion()||cand.length===1){finish();return;}
+  rolling=true;$('diceBtn').disabled=true;
+  let step=0;
+  const steps=9+cand.indexOf(pick);
+  const tick=()=>{
+    if(openN!==n||!sheet.open){rolling=false;$('diceBtn').disabled=false;return;}
+    for(const r of $('shRows').children)r.classList.remove('roll');
+    const cur=cand[step%cand.length];
+    const el=$('shRows').querySelector('[data-key="'+CSS.escape(cur.key)+'"]');
+    if(el)el.classList.add('roll');
+    if(step>=steps&&cur===pick){setTimeout(finish,260);return;}
+    step++;setTimeout(tick,70+step*9);
+  };
+  tick();
+}
+
+/* ---------- 相談用テキスト・書き出し ---------- */
+function statusText(){
+  const L=['はじめてすごろく2027 の状況（'+ymd(new Date())+'）','コマ：'+posName(state.pos)+' ／ 達成：'+doneWeeks()+'/52週',''];
+  const sec={1:[],3:[],2:[]};
+  for(let n=1;n<=WEEKS_N;n++){
+    for(const c of CATS){
+      // 入れ替え前の元の案も「潰した案」に含める
+      const i=CATS.indexOf(c), text=WEEKS[n-1][1][i], ok='w'+n+c.k+'.'+hash(text);
+      if(state.swap[ok])sec[1].push('第'+n+'週［'+c.chip+'］'+text);
+    }
+    for(const s of slots(n)){
+      const v=st(s.key);
+      if(v)sec[v].push('第'+n+'週［'+s.cat.chip+'］'+s.text+(v===3&&(state.note[n]||'').trim()?'（メモ：'+state.note[n].trim().replace(/\s+/g,' ')+'）':''));
+    }
+  }
+  L.push('■ 無理で潰した案（'+sec[1].length+'）',...(sec[1].length?sec[1]:['なし']),'');
+  L.push('■ やったこと（'+sec[3].length+'）',...(sec[3].length?sec[3]:['なし']),'');
+  L.push('■ ★を付けている案（'+sec[2].length+'）',...(sec[2].length?sec[2]:['なし']));
+  return L.join('\n');
+}
+function showCopy(text){
+  $('copyBox').value=text;
+  $('copyDlg').showModal();
+  $('copyBox').focus();$('copyBox').select();
+}
+async function copyStatus(){
+  const text=statusText();
+  try{await navigator.clipboard.writeText(text);toast('状況をコピーしました');}
+  catch(e){showCopy(text);}
+}
+function download(name,text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ---------- トースト ---------- */
+let toastTimer=0;
+function toast(msg){
+  const t=$('toast');
+  t.textContent=msg;t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('on'),2400);
+}
+
+/* ---------- イベント ---------- */
+board.addEventListener('click',e=>{
+  const b=e.target.closest('.sq-btn');
+  if(!b)return;
+  if(b.dataset.n)openSheet(Number(b.dataset.n));
+  else if(b.dataset.goal)$('logCard').scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'});
+});
+mapEl.addEventListener('click',e=>{
+  const b=e.target.closest('.mc');
+  if(b)goTo(Number(b.dataset.n),true);
+});
+$('fwdBtn').addEventListener('click',()=>movePawn(state.pos+1));
+$('backBtn').addEventListener('click',()=>movePawn(state.pos-1));
+$('hereBtn').addEventListener('click',()=>{
+  const p=state.pos;
+  if(p>=1&&p<=WEEKS_N){goTo(p,false);openSheet(p);}
+  else goTo(p,true);
+});
+
+$('shRows').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b||rolling)return;
+  rowAction(b.closest('.row'),b.dataset.act);
+});
+$('customIdea').addEventListener('input',e=>{
+  const n=openN, v=e.target.value;
+  if(v.trim())state.custom[n]=v.slice(0,60);
+  else{delete state.custom[n];delete state.s['c'+n];delete state.at['c'+n];}
+  save();
+  $('shRows').innerHTML=rowsHTML(n);
+  afterChange(n);
+});
+$('weekNote').addEventListener('input',e=>{
+  const n=openN;
+  if(e.target.value)state.note[n]=e.target.value;else delete state.note[n];
+  save();renderLog();
+});
+$('diceBtn').addEventListener('click',rollDice);
+$('placeBtn').addEventListener('click',()=>{
+  const n=openN;
+  sheet.close();
+  movePawn(n);
+});
+$('shPrev').addEventListener('click',()=>{if(!rolling&&openN>1)openSheet(openN-1);});
+$('shNext').addEventListener('click',()=>{if(!rolling&&openN<WEEKS_N)openSheet(openN+1);});
+$('shClose').addEventListener('click',()=>sheet.close());
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close();});
+$('copyClose').addEventListener('click',()=>$('copyDlg').close());
+$('copyDlg').addEventListener('click',e=>{if(e.target===$('copyDlg'))$('copyDlg').close();});
+
+$('copyBtn').addEventListener('click',copyStatus);
+$('exportBtn').addEventListener('click',()=>{
+  download('sugoroku2027-'+ymd(new Date())+'.json',JSON.stringify(Object.assign({exported:new Date().toISOString()},state),null,2));
+});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];
+  e.target.value='';
+  if(!f)return;
+  try{
+    const raw=JSON.parse(await f.text());
+    if(!raw||typeof raw!=='object'||raw.v!==1)throw new Error('format');
+    state=clean(raw);save();renderAll();
+    toast('読み込みました');
+  }catch(err){toast('読み込めませんでした（形式が違います）');}
+});
+let resetArmed=0;
+$('resetBtn').addEventListener('click',()=>{
+  const b=$('resetBtn');
+  if(!resetArmed){
+    b.textContent='本当に消す？ もう一度押す';
+    resetArmed=setTimeout(()=>{resetArmed=0;b.textContent='最初からやり直す';},4000);
+    return;
+  }
+  clearTimeout(resetArmed);resetArmed=0;b.textContent='最初からやり直す';
+  state=blank();save();renderAll();
+  toast('最初の状態に戻しました');
+});
+
+if('ResizeObserver' in window){
+  new ResizeObserver(()=>{
+    const w=board.clientWidth;
+    const cols=w<560?2:w<860?3:w<1120?4:5;
+    if(cols!==lastCols)layout();
+  }).observe(board);
+}else window.addEventListener('resize',layout);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  const c=calendarPos(new Date());
+  if(c!==calPos){calPos=c;renderAll();}
+  setToday();
+});
+
+/* ---------- 起動 ---------- */
+function setToday(){
+  const d=new Date();
+  $('todayLabel').textContent=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'（'+'日月火水木金土'[d.getDay()]+'）';
+}
+$('legend').innerHTML=CATS.map(c=>'<span><i class="chip c-'+c.k+'">'+c.chip+'</i>'+c.name+'</span>').join('');
+setToday();
+renderAll();
+})();
+</script>
+</body>
+</html>
