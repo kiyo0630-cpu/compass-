@@ -373,7 +373,7 @@ function buildReport(days, period, meta) {
 <style>${CSS}</style></head>
 <body><div class="tip" id="tip" hidden></div>
 <main>
-<header><p class="crumb"><a href="./index.html">レポート一覧</a> · <a href="../">攻撃マップ</a></p>
+<header><p class="crumb"><a href="./index.html">レポート一覧</a> · <a href="../">攻撃マップ</a> · <a href="../stats/">過去データ・統計</a></p>
 <h1>${esc(period.title)}</h1>
 <p class="sub">日本を標的（宛先）とする攻撃の送信元国シェア（Cloudflare Radar、IP 地理情報ベース）</p>
 <p class="meta">${esc(srcLine)}<br>生成 ${esc(meta.generatedAt.slice(0, 16).replace('T', ' '))}Z · <a href="./${period.id}.md">Markdown 版</a></p></header>
@@ -450,7 +450,7 @@ async function writeIndex() {
   };
   const html = `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>攻撃トレンドレポート一覧</title><style>${CSS}</style></head>
-<body><main><header><p class="crumb"><a href="../">攻撃マップ</a></p><h1>攻撃トレンドレポート</h1><p class="sub">日本を標的とする攻撃の送信元国・業種の週次・月次まとめ（Cloudflare Radar のスナップショットから自動生成）</p></header>
+<body><main><header><p class="crumb"><a href="../">攻撃マップ</a> · <a href="../stats/">過去データ・統計</a></p><h1>攻撃トレンドレポート</h1><p class="sub">日本を標的とする攻撃の送信元国・業種の週次・月次まとめ（Cloudflare Radar のスナップショットから自動生成）</p></header>
 ${await section('monthly-', '月次まとめ')}${await section('weekly-', '週次レポート')}
 </main></body></html>
 `;

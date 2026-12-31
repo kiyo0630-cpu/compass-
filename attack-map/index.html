@@ -114,6 +114,27 @@ header .sub{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:va
 .chip.demo .dot{background:var(--brute)}
 .chip.err{border-color:#8a3a3a;color:#ffb3b3}
 .chip.err .dot{background:var(--bad)}
+.chip.info{border-color:#2d5c9e;color:#a9c9f5}
+.chip.info .dot{background:#5b9bf0}
+.chip.ok{border-color:#1f7a4f;color:#9fe3bf}
+.chip.ok .dot{background:#2fd27d}
+:root[data-theme="light"] .chip.info{color:#1f4f8f}
+:root[data-theme="light"] .chip.ok{color:#1b6b45}
+button.chip{font-family:inherit}
+button.chip[aria-expanded="true"]{background:var(--surface-2)}
+.alertbox{position:relative}
+.alertpop{position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:min(420px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:12.5px;line-height:1.55;letter-spacing:0;white-space:normal}
+.alertpop[hidden]{display:none}
+.alertpop h3{font-size:12.5px;letter-spacing:.06em;margin:0 0 6px;color:var(--text)}
+.alertpop ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.alertpop li{padding:8px 10px;border-radius:8px;background:var(--surface-2);border-left:3px solid var(--line)}
+.alertpop li.warn{border-left-color:var(--bad)}
+.alertpop li.info{border-left-color:#5b9bf0}
+.alertpop li b{display:block;font-weight:600}
+.alertpop li span{color:var(--text-2)}
+.alertpop .meta{color:var(--muted);font-size:11px;margin-top:8px}
+.alertpop .meta a{color:inherit}
+@media (max-width:640px){.alertpop{position:fixed;left:12px;right:12px;width:auto;top:var(--alert-top,72px)}}
 @keyframes blink{0%{box-shadow:0 0 0 0 rgba(47,210,125,.7)}70%{box-shadow:0 0 0 7px rgba(47,210,125,0)}100%{box-shadow:0 0 0 0 rgba(47,210,125,0)}}
 #clock{font-family:var(--mono);font-size:13px;color:var(--text)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -334,8 +355,13 @@ footer li{margin:2px 0}
   </div>
   <div class="statusbar">
     <span id="srcChip" class="chip"><span class="dot"></span><span id="srcText">初期化中…</span></span>
-    <span class="chip"><span id="updText">最終更新 —</span></span>
+    <span class="chip" id="updChip" title="GitHub Actions が 1 日に数回 data/latest.json を更新します（ページ自体は数分ごとに再読込）"><span id="updText">最終更新 —</span></span>
+    <span class="alertbox">
+      <button type="button" id="alertChip" class="chip" aria-expanded="false" aria-controls="alertPop" title="異常検知の結果"><span class="dot"></span><span id="alertText">異常検知 —</span></button>
+      <div id="alertPop" class="alertpop" role="dialog" aria-label="異常検知の詳細" hidden></div>
+    </span>
     <a class="chip" href="stats/" style="text-decoration:none">📈 過去データ・統計</a>
+    <a class="chip" href="reports/" style="text-decoration:none">📄 週次・月次レポート</a>
     <span id="clock" aria-label="日本時間">--:--:--</span>
     <span class="theme" role="group" aria-label="配色">
       <button data-theme="auto" title="端末の設定に合わせる">自動</button>
@@ -622,7 +648,11 @@ const SETTINGS_KEY = 'attackmap.settings.v1';
 const TREND_KEY = 'attackmap.prev.v1';
 const FILE_URL = './data/latest.json';
 const TARGETS_URL = './data/targets.json';
-const FILE_FRESH_HOURS = 3;
+const ALERTS_URL = './data/alerts.json';
+// data/latest.json は GitHub Actions の schedule で更新されるが、実際の更新は 1 日 3〜4 回程度（GitHub 側の遅延で間隔は 6 時間前後）。
+// そのため「更新なし」の警告は、通常の間隔を十分に超えた場合だけ出す。
+const FILE_STALE_HOURS = 12;
+const FEED_CADENCE_NOTE = '1 日 3〜4 回更新';
 
 const $ = (s) => document.querySelector(s);
 const flag = (code) => /^[A-Z]{2}$/.test(code) && code !== 'XX' && code !== 'T1'
@@ -631,6 +661,7 @@ const nameOf = (code, fallback) => (COUNTRIES[code] && COUNTRIES[code][0]) || fa
 const fmtPct = (v) => v >= 10 ? v.toFixed(1) : v.toFixed(2);
 const fmtTime = (d) => d.toLocaleTimeString('ja-JP', {hour12:false, timeZone:'Asia/Tokyo'});
 const fmtDateTime = (d) => d.toLocaleString('ja-JP', {hour12:false, timeZone:'Asia/Tokyo', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
+const fmtAgo = (ms) => { const m = Math.max(0, Math.round(ms / 60e3)); if (m < 1) return 'たった今'; if (m < 60) return `${m}分前`; const h = Math.floor(m / 60); return h < 48 ? `${h}時間${m % 60 ? `${m % 60}分` : ''}前` : `${Math.floor(h / 24)}日前`; };
 
 /* ════════════════════════════════════════════════════════════════════
    設定
@@ -807,7 +838,7 @@ async function loadProxy(url, range){
 }
 async function loadFile(){
   const snap = normalizeSnapshot(await fetchJSON(`${FILE_URL}?t=${Date.now()}`), 'data/latest.json（GitHub Actions）');
-  if (snap.generatedAt && Date.now() - snap.generatedAt.getTime() > FILE_FRESH_HOURS * 3600e3) snap.stale = true;
+  snap.fromFile = true;
   return snap;
 }
 async function loadCustom(url){
@@ -851,7 +882,7 @@ async function loadSnapshot(){
    状態
    ════════════════════════════════════════════════════════════════════ */
 const state = {
-  snapshot: null, view:'all', all: [], list: [], cum: [], cumTotal: 0,
+  snapshot: null, alerts: null, view:'all', all: [], list: [], cum: [], cumTotal: 0,
   particles: [], pulses: [], feed: [], paused: false, hover: null, lastTick: 0, acc: 0, timer: null,
   hoverCode: null,
   filter: {countries: new Set(), types: new Set(['l7', 'l3', 'scan', 'brute'])},
@@ -1413,10 +1444,16 @@ function renderStatus(){
   chip.className = 'chip';
   if (!snap){ txt.textContent = '初期化中…'; return; }
   if (snap.kind === 'demo'){ chip.classList.add('demo'); txt.textContent = snap.fallback ? 'DEMO（ライブ取得に失敗）' : 'DEMO · 参考値'; }
-  else if (snap.stale){ chip.classList.add('stale'); txt.textContent = `LIVE（${FILE_FRESH_HOURS}時間以上更新なし）`; }
-  else { chip.classList.add('live'); txt.textContent = `LIVE · ${snap.label}`; }
+  else {
+    const ageMs = snap.fromFile && snap.generatedAt ? Date.now() - snap.generatedAt.getTime() : 0;
+    const ageH = ageMs / 3600e3;
+    snap.stale = ageH > FILE_STALE_HOURS;
+    if (snap.stale){ chip.classList.add('stale'); txt.textContent = `LIVE（${Math.floor(ageH)}時間更新なし · 通常は${FEED_CADENCE_NOTE}）`; }
+    else if (snap.fromFile){ chip.classList.add('live'); txt.textContent = `LIVE · 最終取得 ${fmtAgo(ageMs)}`; }
+    else { chip.classList.add('live'); txt.textContent = `LIVE · ${snap.label}`; }
+  }
   const when = snap.generatedAt || (snap.kind === 'demo' ? null : new Date());
-  $('#updText').textContent = when ? `データ時刻 ${fmtDateTime(when)} JST` : '最終更新 —';
+  $('#updText').textContent = when ? `データ時刻 ${fmtDateTime(when)} JST${snap.fromFile ? `（${FEED_CADENCE_NOTE}）` : ''}` : '最終更新 —';
   $('#mapNote').textContent = snap.kind === 'demo' ? '表示はデモ（参考値）です。設定からライブデータを有効化できます。' : `出典: ${snap.provider === 'cloudflare-radar' ? 'Cloudflare Radar' : snap.label} · 矢印はシェアに比例した演出`;
   const msg = $('#msg');
   const lines = [];
@@ -1424,6 +1461,61 @@ function renderStatus(){
   if (snap.errors && snap.errors.length) lines.push('取得時の警告:\n  ' + snap.errors.join('\n  '));
   msg.textContent = lines.join('\n');
   msg.className = 'msg' + (snap.fallback ? ' err' : '');
+}
+/* ── 異常検知バッジ（data/alerts.json: detect-anomalies.mjs の出力） ── */
+async function loadAlerts(){
+  try {
+    const a = await fetchJSON(`${ALERTS_URL}?t=${Date.now()}`);
+    state.alerts = a && Array.isArray(a.alerts) ? a : null;
+  } catch { state.alerts = null; }
+}
+function renderAlerts(){
+  const a = state.alerts, chip = $('#alertChip'), txt = $('#alertText'), pop = $('#alertPop');
+  chip.className = 'chip';
+  pop.textContent = '';
+  const h3 = document.createElement('h3');
+  const meta = document.createElement('div'); meta.className = 'meta';
+  if (!a){
+    txt.textContent = '異常検知 —';
+    h3.textContent = '異常検知の結果を読み込めませんでした';
+    meta.textContent = 'data/alerts.json がまだ生成されていないか、取得に失敗しました。GitHub Actions の「attack-map feed」が実行されると作成されます。';
+    pop.append(h3, meta);
+    return;
+  }
+  const alerts = a.alerts || [];
+  const warns = alerts.filter(x => x.severity === 'warn').length;
+  const infos = alerts.length - warns;
+  if (warns){ chip.classList.add('err'); txt.textContent = `🚨 異常 ${warns}件${infos ? ` +情報${infos}` : ''}`; }
+  else if (infos){ chip.classList.add('info'); txt.textContent = `ℹ️ 注意 ${infos}件`; }
+  else if (a.baseline && a.baseline.sufficient === false){ txt.textContent = '異常検知 準備中'; }
+  else { chip.classList.add('ok'); txt.textContent = '異常なし'; }
+  h3.textContent = alerts.length ? `直近 ${a.baseline && a.baseline.days ? a.baseline.days : 7} 日のベースラインとの比較` : '直近のスナップショットに異常はありません';
+  pop.append(h3);
+  if (alerts.length){
+    const ul = document.createElement('ul');
+    for (const x of alerts){
+      const li = document.createElement('li'); li.className = x.severity === 'warn' ? 'warn' : 'info';
+      const b = document.createElement('b'); b.textContent = `${x.severity === 'warn' ? '🚨' : 'ℹ️'} ${x.title || x.kind || ''}`;
+      const sp = document.createElement('span'); sp.textContent = x.detail || '';
+      li.append(b, sp); ul.append(li);
+    }
+    pop.append(ul);
+  } else if (a.baseline && a.baseline.sufficient === false){
+    const p = document.createElement('div'); p.textContent = `比較に使える過去データがまだ少ないため（${a.baseline.samples || 0} 回分）、判定は保留中です。`;
+    pop.append(p);
+  }
+  const checked = a.generatedAt ? new Date(a.generatedAt) : null;
+  const n = a.baseline && a.baseline.samples;
+  meta.textContent = `${checked && !isNaN(checked) ? `判定時刻 ${fmtDateTime(checked)} JST` : ''}${n ? ` · ベースライン ${n} 回分` : ''} · 送信元国シェア・被害業種・攻撃量の急変を検出 · `;
+  const link = document.createElement('a'); link.href = './data/alerts.json'; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'alerts.json';
+  meta.append(link);
+  pop.append(meta);
+}
+function toggleAlertPop(open){
+  const chip = $('#alertChip'), pop = $('#alertPop');
+  const next = open == null ? pop.hidden : open;
+  if (next) pop.style.setProperty('--alert-top', `${Math.round(chip.getBoundingClientRect().bottom + 6)}px`);
+  pop.hidden = !next; chip.setAttribute('aria-expanded', String(next));
 }
 function renderVictims(){
   const snap = state.snapshot, el = $('#victimBody');
@@ -1619,11 +1711,11 @@ function renderTop5(){
    ════════════════════════════════════════════════════════════════════ */
 async function refresh(){
   $('#srcText').textContent = '取得中…';
-  const snap = await loadSnapshot();
+  const [snap] = await Promise.all([loadSnapshot(), loadAlerts()]);
   state.snapshot = snap;
   recordHistory(snap);
   if (state.replay.on) state.replay.snap = historyAt(replayTime());
-  rebuildList(); recordTrend(); renderRanking(); renderStatus(); renderVictims(); renderTimeline();
+  rebuildList(); recordTrend(); renderRanking(); renderStatus(); renderAlerts(); renderVictims(); renderTimeline();
 }
 function schedule(){
   if (state.timer) clearInterval(state.timer);
@@ -1638,6 +1730,10 @@ $('#pauseBtn').addEventListener('click', () => { state.paused = !state.paused; $
 $('#sRate').addEventListener('input', () => { $('#sRateV').textContent = `現在 ${$('#sRate').value} 件/分`; settings.rate = Number($('#sRate').value); renderTiles(); });
 $('#saveBtn').addEventListener('click', async () => { settings = readForm(); saveSettings(settings); schedule(); await refresh(); });
 $('#reloadBtn').addEventListener('click', refresh);
+$('#alertChip').addEventListener('click', (e) => { e.stopPropagation(); toggleAlertPop(); });
+$('#alertPop').addEventListener('click', (e) => e.stopPropagation());
+document.addEventListener('click', () => toggleAlertPop(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleAlertPop(false); });
 $('#clearBtn').addEventListener('click', () => { try { localStorage.removeItem(SETTINGS_KEY); localStorage.removeItem(TREND_KEY); localStorage.removeItem(HISTORY_KEY); } catch {} settings = {...DEFAULTS}; fillForm(); applyTheme(); stopReplay(); schedule(); refresh(); });
 document.addEventListener('visibilitychange', () => { state.lastTick = 0; state.acc = 0; });
 let resizeTimer = null;
