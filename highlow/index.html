@@ -255,6 +255,7 @@ const WINDOW_TICKS=600;
 const START_BALANCE=100000;
 const AMT_MIN=1000, AMT_MAX=50000, AMT_STEP=1000;
 const PRESETS=[1000,5000,10000,30000,50000];
+const HIST_MAX=50;   // 取引履歴の一覧に出す件数
 const PAIRS={
   'USD/JPY':{dec:3,pip:0.01,fallback:152.40,base:'USD',quote:'JPY'},
   'EUR/JPY':{dec:3,pip:0.01,fallback:165.20,base:'EUR',quote:'JPY'},
@@ -310,6 +311,8 @@ async function fetchAnchors(){
       if(!R[p.base]||!R[p.quote])continue;
       const v=R[p.quote]/R[p.base];
       const s=ensureSeries(name);
+      // 判定中の取引がある通貨ペアは、起点を切り替えた幅だけエントリー価格も動かす（切り替えで勝敗が決まらないように）
+      if(bet&&bet.pair===name){bet.entry+=v-s.px;$('entryTag').textContent='ENTRY '+fmtPx(bet.entry,name);}
       s.px=v;s.anchor=v;s.ticks=s.ticks.map(()=>v);
     }
     const t=j.time_last_update_utc?new Date(j.time_last_update_utc):null;
@@ -376,6 +379,7 @@ function draw(){
 let bet=null;   // {dir,amount,entry,t0,pair,rate}
 let prevPx=null;
 function fmtPx(v,pair){return v.toFixed(PAIRS[pair||state.pair].dec);}
+function shownPx(v,pair){return +fmtPx(v,pair);}   // 画面に出している桁に丸めたレート
 function renderPrice(px){
   const el=$('price');
   const s=fmtPx(px);
@@ -395,7 +399,7 @@ function tick(){
     $('ringNum').textContent=sec;
     $('ringFg').style.strokeDashoffset=(175.9*(1-Math.max(0,left)/EXPIRY_MS)).toFixed(1);
     const pl=$('plTag');
-    const diff=px-bet.entry;
+    const diff=shownPx(px,bet.pair)-shownPx(bet.entry,bet.pair);
     const winning=bet.dir==='high'?diff>0:diff<0;
     pl.className='tag '+(diff===0?'flat':winning?'win':'lose');
     pl.textContent=diff===0?'同値':(winning?'的中中 ':'外れ中 ')+(diff>0?'+':'')+(diff/PAIRS[state.pair].pip).toFixed(1)+'pips';
@@ -444,7 +448,7 @@ function place(dir){
   const r=blockedReason();if(r){toast(r);return;}
   const s=ensureSeries(state.pair);
   bet={dir,amount:state.amount,entry:s.px,t0:Date.now(),pair:state.pair,rate:state.rate};
-  state.balance-=bet.amount;save();
+  state.balance-=bet.amount;state.open={amount:bet.amount,t0:bet.t0};save();
   renderBalance();
   $('entryTag').textContent='ENTRY '+fmtPx(bet.entry);
   $('live').className='live on';
@@ -457,6 +461,9 @@ function place(dir){
 }
 function settle(px){
   const b=bet;bet=null;
+  // 判定は画面に出しているレート（通貨ペアごとの桁）で行う。丸める前の端数で比べると、
+  // 表示は同じレートなのに勝敗が付き、「引き分け（同値）」の設定が働かない
+  px=shownPx(px,b.pair);b.entry=shownPx(b.entry,b.pair);
   const diff=px-b.entry;
   let outcome,pl;
   if(diff===0){outcome=state.draw==='refund'?'draw':'lose';}
@@ -465,7 +472,9 @@ function settle(px){
   else if(outcome==='draw'){pl=0;state.balance+=b.amount;}
   else pl=-b.amount;
   state.history.unshift({at:b.t0,day:todayKey(),pair:b.pair,dir:b.dir,amount:b.amount,entry:b.entry,settle:px,outcome,pl});
-  if(state.history.length>50)state.history.length=50;
+  // 一覧は最新 HIST_MAX 件まで。当日分は「今日の成績」と損失上限の計算に使うので、件数を超えても残す
+  {const day=todayKey();state.history=state.history.filter((h,i)=>i<HIST_MAX||h.day===day);}
+  delete state.open;
   save();
   $('live').className='live';$('ring').className='ring';
   document.querySelectorAll('.pair').forEach(el=>el.disabled=false);
@@ -497,7 +506,7 @@ function renderStats(){
 function renderHist(){
   const ul=$('hist');ul.innerHTML='';
   $('histEmpty').style.display=state.history.length?'none':'';
-  for(const h of state.history){
+  for(const h of state.history.slice(0,HIST_MAX)){
     const li=document.createElement('li');
     const d=new Date(h.at);
     const tm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
@@ -575,6 +584,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('limits').textContent=yen(AMT_MIN)+' 〜 '+yen(AMT_MAX)+'（'+yen(AMT_STEP)+'単位）';
 renderPairs();renderAmts();$('pairName').textContent=state.pair;
 ensureSeries(state.pair);
+// 判定前に閉じた取引は価格の続きが残っていないので、購入金額を返す
+if(state.open){const a=+state.open.amount;delete state.open;if(a>0&&isFinite(a)){state.balance+=a;setTimeout(()=>toast('判定前に閉じた取引 '+yen(a)+' を返金しました'),300);}save();}
 resize();renderBalance();renderStats();renderHist();setAmount(state.amount||1000);
 renderPrice(ensureSeries(state.pair).px);draw();
 fetchAnchors().then(()=>{prevPx=null;renderPrice(ensureSeries(state.pair).px);draw();});

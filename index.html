@@ -1013,7 +1013,9 @@ async function syncPull(o){
   const stamp=p.exportedAt||'';
   if(stamp&&stamp===SYNC.state.remoteStampAtSync){SYNC.blockedRemote=false;return 'same';}
   if(SYNC.state.localChanged){
-    const useRemote=confirm('クラウド側（'+fmtStamp(stamp)+' 保存）と、この端末の両方に変更があります。\nOK：クラウド側の内容で上書き（この端末の未送信分は消えます）\nキャンセル：この端末を優先（次の送信でクラウドを上書きします）');
+    const useRemote=confirm(o.firstConnect
+      ?'この端末にはすでに手帳のデータがあります。\nOK：クラウド側（'+fmtStamp(stamp)+' 保存）の内容に置き換える（この端末のデータは消えます）\nキャンセル：この端末を優先（クラウド側をこの端末の内容で上書きします）'
+      :'クラウド側（'+fmtStamp(stamp)+' 保存）と、この端末の両方に変更があります。\nOK：クラウド側の内容で上書き（この端末の未送信分は消えます）\nキャンセル：この端末を優先（次の送信でクラウドを上書きします）');
     if(!useRemote){
       SYNC.state.remoteStampAtSync=stamp;
       await save('cpsync:state',SYNC.state);
@@ -1104,8 +1106,14 @@ async function syncConnect(){
   SYNC.conf={token:token,gistId:gid};
   await save('cpsync:conf',SYNC.conf);
   if(gid){
-    const res=await syncPull({});
+    /* 接続前から手帳データがある端末は「未送信の変更あり」として扱い、クラウドの内容に置き換える前に確認する
+       （変更の記録は接続後にしか始まらないため。初期プロフィールしか無い端末は対象外） */
+    const first=(await sList('compass:')).some(k=>k!==KEY.profile)
+      ||!!(S.profile&&((S.profile.mission||'').trim()||(S.profile.values||[]).length));
+    if(first)SYNC.state.localChanged=1;
+    const res=await syncPull({firstConnect:first});
     if(res==='auth'||res==='nf'||res==='net'||res==='bad'){
+      if(first)SYNC.state.localChanged=0;
       SYNC.conf=null;await sDel('cpsync:conf');renderSyncUI();return;
     }
     if(res==='applied'){
@@ -2120,9 +2128,18 @@ async function resetAll(){
   if(!confirm('本当にすべてのデータ（ミッション・価値観・タスク・予定・ノート）を消去しますか？この操作は元に戻せません。'))return;
   const keys=await sList('compass:');
   for(const k of keys){await sDel(k);}
-  if(SYNC.conf&&SYNC.conf.gistId&&confirm('クラウド側の同期データも空にしますか？（他の端末にも反映されます）\nキャンセルすると、次回同期でクラウドから復元されます。')){
-    SYNC.state.localChanged=1;
-    await syncPush(false);
+  if(SYNC.conf&&SYNC.conf.gistId){
+    if(confirm('クラウド側の同期データも空にしますか？（他の端末にも反映されます）\nキャンセルすると、次回同期でクラウドから復元されます。')){
+      SYNC.state.localChanged=1;
+      await syncPush(false);
+    }else{
+      /* クラウドは残す：「同期済み」の目印を外し、次回同期で必ずクラウドから取り込む。
+         目印が残ると「変更なし」と判断され、空になった手帳でクラウドを上書きしてしまう */
+      clearTimeout(SYNC.pushTimer);
+      SYNC.state.remoteStampAtSync='(reset)';
+      SYNC.state.localChanged=0;
+      await save('cpsync:state',SYNC.state);
+    }
   }
   location.reload();
 }
@@ -2149,6 +2166,20 @@ async function importData(file){
     if(!ks.length)throw new Error('読み込めるデータがありません');
     if(!confirm(ks.length+'件のデータを読み込み、同じ項目は上書きします。よろしいですか？'))return;
     for(const k of ks){await sSet(k,p.data[k]);}
+    /* 索引（compass:index）は1つの値として丸ごと置き換わる。バックアップに無い日が索引から消えると
+       ジャーナルや月表示に出なくなるので、保存されている日ページから足りない分を作り直す */
+    clearTimeout(timers[KEY.index]);
+    let ix=await loadJSON(KEY.index,{});
+    if(!ix||typeof ix!=='object')ix={};
+    let fixed=0;
+    for(const k of await sList('compass:day:')){
+      const ds=k.slice(12);
+      if(ix[ds])continue;
+      const d=await loadJSON(k,null);
+      if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.appts))continue;
+      try{ix[ds]=idxOf(d);fixed++;}catch(e){}
+    }
+    if(fixed)await save(KEY.index,ix);
     toast('読み込みました。手帳を開き直します');
     setTimeout(()=>location.reload(),700);
   }catch(e){

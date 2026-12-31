@@ -485,7 +485,8 @@ $('#form').addEventListener('submit',e=>{
   const prev=state.items.find(i=>i.id===id);
   const it=normalize({
     id:id||uid(),name,price,cycle:$('#fCycle').value,next,
-    anchorDay:(prev&&prev.next===next)?prev.anchorDay:parseD(next).getDate(),
+    // 契約日の「日」は、支払日も周期も変えていないときだけ引き継ぐ（毎週で進んだあとの古い「日」を月払いに持ち込まない）
+    anchorDay:(prev&&prev.next===next&&prev.cycle===$('#fCycle').value)?prev.anchorDay:parseD(next).getDate(),
     category:$('#fCat').value,method:$('#fMethod').value,memo:$('#fMemo').value,
     color:$('#fColor').value,paused:$('#fPaused').checked,created:prev?prev.created:todayStr(),
   });

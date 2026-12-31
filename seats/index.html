@@ -168,7 +168,7 @@ function seatsForDate(d){
   const bumped=[];
   const inPair=m=>m.pair&&weekly.some(x=>x.id===m.pair);
   const remove=i=>{ const m=weekly.splice(i,1)[0]; bumped.push(m.id); const pi=weekly.findIndex(x=>x.id===m.pair); if(pi>=0){ bumped.push(weekly[pi].id); weekly.splice(pi,1); } };
-  while(spec.length+weekly.length>3){
+  while(spec.length+weekly.length>3&&weekly.length){
     const over=spec.length+weekly.length-3;
     let pi=-1; for(let i=weekly.length-1;i>=0;i--){ if(inPair(weekly[i])){ pi=i; break; } }
     let si=-1; for(let i=weekly.length-1;i>=0;i--){ if(!inPair(weekly[i])){ si=i; break; } }
@@ -176,6 +176,8 @@ function seatsForDate(d){
     else if(si>=0) remove(si);            // 1人あふれる: 後ろの単独の人を外す
     else remove(pi);                      // 単独の人がいなければペアを外す
   }
+  // 指定出社日だけで定員(3人)を超えた日も、後ろの人から外す(⚠ の対象になる)
+  spec.splice(3).forEach(x=>bumped.push(x.id));
   spec.forEach(x=>seats.push(x)); weekly.forEach(m=>seats.push({id:m.id, kind:'fixed'}));
   while(seats.length<5) seats.push({id:null, kind:'auto'});
   seats.bumped=bumped;
@@ -472,7 +474,7 @@ function renderMembers(){
       <div class="leaves specs">${specs.map(l=>`<span title="${l}">${Number(l.slice(5,7))}/${Number(l.slice(8))}<b data-rmspec="${m.id}" data-date="${l}">×</b></span>`).join('')}</div>`}`;
     box.appendChild(div);
   });
-  box.querySelectorAll('input[type=number]').forEach(i=>i.addEventListener('change',e=>{
+  box.querySelectorAll('input[type=number][data-id]').forEach(i=>i.addEventListener('change',e=>{
     let v=Number(e.target.value); if(isNaN(v)) v=100; v=Math.round(Math.max(0,Math.min(100,v))*100)/100; e.target.value=v;
     state.rates[e.target.dataset.id]=v; save(); render();
   }));

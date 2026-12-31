@@ -14,7 +14,7 @@ ZI / マイニング（タイム型 DM）/ 対戦型マイニング（TM）に
   3. 単純ルールの回収率: 「指数順位が人気より k 以上高い馬」の単勝・複勝回収率と信頼区間
 依存: numpy, pandas のみ
 """
-import sys, glob, os, argparse
+import sys, glob, os, argparse, re
 import numpy as np
 import pandas as pd
 
@@ -44,9 +44,11 @@ def load_dir(path, enc):
         except UnicodeDecodeError:
             df = pd.read_csv(fp, encoding='utf-8', dtype=str)
         df.columns = [c.strip() for c in df.columns]
-        # 着順が 2 列ある形式（末尾の着順を採用）
-        cols = list(df.columns)
+        # 着順が 2 列ある形式（末尾の着順を採用）。pandas は同名の列を「着順.1」のように
+        # 改名して読むので、元の名前に戻してから数える
+        cols = ['着順' if re.fullmatch(r'着順\.\d+', c) else c for c in df.columns]
         if cols.count('着順') > 1:
+            df.columns = cols
             df = df.loc[:, ~pd.Index(cols).duplicated(keep='last')]
         ren = {c: COLMAP[c] for c in df.columns if c in COLMAP}
         df = df.rename(columns=ren)
