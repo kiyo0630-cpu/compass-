@@ -1362,7 +1362,9 @@ function recordTrend(){
   const stamp = s.generatedAt ? s.generatedAt.toISOString() : new Date().toISOString();
   const cur = prev[key];
   if (cur && cur.stamp === stamp) return; // 同じスナップショットなら更新しない
-  prev[key] = {stamp, prev: cur ? cur.shares : null, shares: Object.fromEntries(state.list.map(x => [x.code, x.share]))};
+  // 比較の基準は、絞り込みや再生中の表示（state.list）ではなく、取得したスナップショットそのものの上位 20 件
+  const shares = Object.fromEntries(viewList(s, state.view).filter(x => x.share > 0).slice(0, 20).map(x => [x.code, x.share]));
+  prev[key] = {stamp, prev: cur ? cur.shares : null, shares};
   try { localStorage.setItem(TREND_KEY, JSON.stringify(prev)); } catch {}
 }
 function renderRanking(){
