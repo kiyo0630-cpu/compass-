@@ -31,7 +31,7 @@
 ### A. GitHub Actions（推奨・トークンを公開しない）
 
 1. リポジトリの **Settings → Secrets and variables → Actions** に `CLOUDFLARE_API_TOKEN` を登録
-2. `.github/workflows/attack-map-feed.yml` が毎時 `attack-map/data/latest.json` を更新してコミットします
+2. `.github/workflows/attack-map-feed.yml` が 20 分おきの schedule で `attack-map/data/latest.json` を更新してコミットします（GitHub の schedule は遅延・スキップが多く、実績では 1 日 3〜4 回程度。ページは最終取得からの経過時間を表示し、12 時間を超えたときだけ「更新なし」の警告を出します）
    （**Actions** タブから `attack-map feed` を手動実行して初回データを作れます）
 3. ページは既定（「自動」）でこのファイルを最初に読みます。3 時間以上古い場合は「更新なし」表示になります
 
@@ -105,7 +105,7 @@ date,layer,code,share_avg,share_min,share_max,snapshots
 ### コマンド
 
 ```sh
-node attack-map/scripts/history.mjs append     # latest.json を履歴に追記（Actions が毎時実行）
+node attack-map/scripts/history.mjs append     # latest.json を履歴に追記（Actions が実行のたびに追記）
 node attack-map/scripts/history.mjs backfill   # git 履歴にある過去の latest.json を全部取り込む（復旧用）
 node attack-map/scripts/history.mjs rebuild    # index.json と daily.csv を jsonl から作り直す
 ```
@@ -125,6 +125,7 @@ node attack-map/scripts/history.mjs rebuild    # index.json と daily.csv を js
 | `feed` | 国別データが空（warn）/ 一部の API だけ失敗（info） | warn / info |
 | `l7-drop`, `l3-single-source` | 平均 10% 以上の国が半減・圏外、L3 首位が 90% 以上の集中 | info |
 
+- マップのヘッダーに `alerts.json` の結果がバッジで出ます（🚨 異常 / ℹ️ 注意 / 異常なし。クリックで詳細）。
 - `alerts.json` の `status` は `ok` / `info` / `warn`。`alerts[].id` は「種別:対象:UTC 日付」で、同じ日の再検出は同じ ID になります。
 - ベースラインが 3 件未満のとき（導入直後など）は国別・業種の判定を保留し、`baseline.sufficient: false` を記録します。
 - しきい値はスクリプト冒頭の `RULES` にまとめてあります。ローカル実行: `node attack-map/scripts/detect-anomalies.mjs --out /tmp/alerts.json`

@@ -1,13 +1,16 @@
 name: attack-map feed
 
-# Cloudflare Radar から「日本を標的とする攻撃の送信元国シェア」を毎時取得し、
+# Cloudflare Radar から「日本を標的とする攻撃の送信元国シェア」を定期取得し、
 # attack-map/data/latest.json としてコミットする。GitHub Pages 上のページがこのファイルを読む。
+# schedule は 20 分おきに設定しているが、GitHub の schedule は混雑時に大きく遅延・スキップされる
+# （毎時 1 本だった時期の実績は 1 日 3〜4 回、間隔の中央値 約 6 時間）。本数を増やして実行される確率を上げている。
+# 取得内容が同じでも latest.json の generatedAt が変わるため、実行のたびに 1 コミット入る。
 # あわせて attack-map/data/history/ に 1 回分を 1 行として追記し、統計ページ（attack-map/stats/）が過去データを読む。
 # 取得後に直近 7 日のベースライン（git 履歴）と比較し、異常を attack-map/data/alerts.json に記録する。
 # 有効化: リポジトリの Settings → Secrets and variables → Actions に CLOUDFLARE_API_TOKEN を登録する。
 on:
   schedule:
-    - cron: '17 * * * *'   # 毎時 17 分（UTC）
+    - cron: '7,27,47 * * * *'   # 20 分おき（UTC）。実際の実行頻度はこれより大きく下がる（上記コメント参照）
   workflow_dispatch:
     inputs:
       range:
