@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0f1a">
 <title>FX 10秒 HIGH&LOW</title>
-<meta name="description" content="為替レートが10秒後に上がるか下がるかを当てるHIGH&LOWゲーム。実際のバイナリーオプションと同じ購入金額・ペイアウト率で遊べるデモ口座（仮想資金）です。">
+<meta name="description" content="為替レートが10秒後に上がるか下がるかを当てるHIGH&LOWゲーム。リアルタイムの為替レートと、実際のバイナリーオプションと同じ購入金額・ペイアウト率で遊べるデモ口座（仮想資金）です。">
 <style>
 :root{
   color-scheme:dark;
@@ -50,6 +50,13 @@ header h1{font-size:15px;font-weight:700;letter-spacing:.01em;display:flex;align
 .quote .big small{font-size:22px;color:inherit;opacity:.7}
 .quote .meta{text-align:right;font-size:11px;color:var(--ink-3);line-height:1.5}
 .quote .meta b{display:block;font-size:13px;color:var(--ink-2)}
+.feed{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;letter-spacing:.06em;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.feed.is-live{color:var(--hi);background:var(--hi-soft)}
+.feed.is-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--hi);animation:blink 1.2s infinite}
+.feed.is-sim{color:var(--gold);background:var(--gold-soft)}
+.feed.is-wait{color:var(--ink-3);background:var(--surface-2)}
+@keyframes blink{50%{opacity:.25}}
+.tag.simtag{background:var(--gold-soft);color:var(--gold);font-size:10px;padding:1px 5px}
 .chartwrap{position:relative;height:190px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#0f1524,#0b0f1a)}
 canvas{display:block;width:100%;height:100%}
 .ring{position:absolute;right:10px;top:10px;width:64px;height:64px;display:none}
@@ -164,7 +171,7 @@ select,.sheet input{width:100%;background:var(--surface-2);border:1px solid var(
 <section class="card">
   <div class="quote">
     <div class="big num" id="price">---.---</div>
-    <div class="meta"><b id="pairName">USD/JPY</b><span id="feedNote">レート取得中…</span></div>
+    <div class="meta"><b><span id="pairName">USD/JPY</span><span class="feed is-wait" id="feedBadge">接続中</span></b><span id="feedNote">実レートに接続中…</span></div>
   </div>
   <div class="chartwrap">
     <canvas id="chart" aria-label="直近60秒のレート推移"></canvas>
@@ -213,7 +220,7 @@ select,.sheet input{width:100%;background:var(--surface-2);border:1px solid var(
   <div class="empty" id="histEmpty">まだ取引がありません。<br>金額を選んで HIGH か LOW をタップ。</div>
 </section>
 
-<p class="note" style="margin-top:4px">仮想資金で遊ぶデモです。レートは実勢値を起点にした模擬配信で、実際の入出金はできません。</p>
+<p class="note" style="margin-top:4px">仮想資金で遊ぶデモです。レートは Yahoo Finance のリアルタイム配信（非公式）で、市場の休場中や切断時は模擬レートに切り替わります。実際の入出金はできません。</p>
 
 <div class="result" id="result" aria-live="polite"><div class="box"><h3 id="resTitle">WIN</h3><p class="num" id="resAmt">+¥880</p><small id="resSub"></small></div></div>
 <div class="toast" id="toast"></div>
@@ -234,13 +241,16 @@ select,.sheet input{width:100%;background:var(--surface-2);border:1px solid var(
     </div>
     <div class="row">
       <label class="f"><span>1日の損失上限</span><select id="setLoss"><option value="0">なし</option><option value="10000">¥10,000</option><option value="30000">¥30,000</option><option value="50000" selected>¥50,000</option><option value="100000">¥100,000</option></select></label>
-      <label class="f"><span>値動きの激しさ</span><select id="setVol"><option value="0.6">穏やか</option><option value="1" selected>通常</option><option value="1.8">荒い</option></select></label>
+      <label class="f"><span>模擬レートの値動き</span><select id="setVol"><option value="0.6">穏やか</option><option value="1" selected>通常</option><option value="1.8">荒い</option></select></label>
     </div>
     <div class="row">
       <label class="toggle"><span>効果音</span><input type="checkbox" id="setSound" checked></label>
       <label class="toggle"><span>バイブ</span><input type="checkbox" id="setVib" checked></label>
     </div>
-    <p class="help">損失上限に達した日は、その日のうちは購入できなくなります。</p>
+    <div class="row one">
+      <label class="toggle"><span>休場・切断時は模擬レートで遊ぶ</span><input type="checkbox" id="setSim" checked></label>
+    </div>
+    <p class="help">実レートは平日の為替市場が開いている間だけ配信されます。損失上限に達した日は、その日のうちは購入できなくなります。</p>
     <button class="btn danger" id="btnWipe" style="width:100%">残高と履歴を初期化（¥100,000 に戻す）</button>
   </div>
 </dialog>
@@ -250,18 +260,21 @@ select,.sheet input{width:100%;background:var(--surface-2);border:1px solid var(
 'use strict';
 const STORE='highlow-v1';
 const EXPIRY_MS=10000;
-const TICK_MS=100;
-const WINDOW_TICKS=600;
+const TICK_MS=100;        // 画面更新と模擬レートの刻み
+const WINDOW_MS=60000;    // チャートに出す時間幅
+const STALE_MS=15000;     // この時間ティックが来なければ「実レートの配信なし」とみなす
+const GRACE_MS=4000;      // 起動直後は実レートの到着を待ち、模擬レートに切り替えない
+const FEED_URL='wss://streamer.finance.yahoo.com/?version=2';   // Yahoo Finance のストリーミング配信（非公式）
 const START_BALANCE=100000;
 const AMT_MIN=1000, AMT_MAX=50000, AMT_STEP=1000;
 const PRESETS=[1000,5000,10000,30000,50000];
 const HIST_MAX=50;   // 取引履歴の一覧に出す件数
 const PAIRS={
-  'USD/JPY':{dec:3,pip:0.01,fallback:152.40,base:'USD',quote:'JPY'},
-  'EUR/JPY':{dec:3,pip:0.01,fallback:165.20,base:'EUR',quote:'JPY'},
-  'GBP/JPY':{dec:3,pip:0.01,fallback:198.70,base:'GBP',quote:'JPY'},
-  'AUD/JPY':{dec:3,pip:0.01,fallback:100.10,base:'AUD',quote:'JPY'},
-  'EUR/USD':{dec:5,pip:0.0001,fallback:1.0840,base:'EUR',quote:'USD'},
+  'USD/JPY':{sym:'JPY=X',dec:3,pip:0.01,fallback:152.40,base:'USD',quote:'JPY'},
+  'EUR/JPY':{sym:'EURJPY=X',dec:3,pip:0.01,fallback:165.20,base:'EUR',quote:'JPY'},
+  'GBP/JPY':{sym:'GBPJPY=X',dec:3,pip:0.01,fallback:198.70,base:'GBP',quote:'JPY'},
+  'AUD/JPY':{sym:'AUDJPY=X',dec:3,pip:0.01,fallback:100.10,base:'AUD',quote:'JPY'},
+  'EUR/USD':{sym:'EURUSD=X',dec:5,pip:0.0001,fallback:1.0840,base:'EUR',quote:'USD'},
 };
 const $=id=>document.getElementById(id);
 const yen=n=>'¥'+Math.round(Math.abs(n)).toLocaleString('ja-JP');
@@ -270,36 +283,109 @@ const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 
 /* ---------- 状態 ---------- */
 let state=load();
-function defaults(){return{balance:START_BALANCE,pair:'USD/JPY',amount:1000,rate:1.88,draw:'refund',lossLimit:50000,vol:1,sound:true,vib:true,history:[]};}
+function defaults(){return{balance:START_BALANCE,pair:'USD/JPY',amount:1000,rate:1.88,draw:'refund',lossLimit:50000,vol:1,simFallback:true,sound:true,vib:true,history:[]};}
 function load(){
   try{const raw=JSON.parse(localStorage.getItem(STORE));if(raw&&typeof raw==='object')return Object.assign(defaults(),raw);}catch(e){}
   return defaults();
 }
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){toast('保存できませんでした');}}
 
-/* ---------- 価格エンジン（模擬ティック） ---------- */
-const series={};   // pair -> {px:number, ticks:number[], anchor:number}
+/* ---------- レート（実レート配信 ＋ 休場時の模擬レート） ---------- */
+const pts={};      // pair -> [{t,px}]  画面に出している系列（直近 WINDOW_MS と、その手前の1点）
+const live={};     // pair -> {px,t}    実レートの最新ティック（t は受信時刻）
+const sim={};      // pair -> {px,anchor} 模擬レートの現在値
+const anchors={};  // pair -> 日次の実勢値（模擬レートの起点。実レートを一度も受け取れていないとき用）
+const src={};      // pair -> 'live' | 'sim' | 'wait'  その通貨ペアでいま使っている配信元
+const SYM={};for(const name in PAIRS)SYM[PAIRS[name].sym]=name;   // Yahoo の銘柄コード -> 通貨ペア（USD/JPY は 'JPY=X'）
+const startAt=Date.now();
+let bet=null;      // {dir,amount,entry,t0,pair,rate,src,last,n}
 let seed=Date.now()%2147483647;
 function rnd(){seed=(seed*48271)%2147483647;return seed/2147483647;}
 function gauss(){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
-function ensureSeries(pair){
-  if(series[pair])return series[pair];
-  const p=PAIRS[pair];
-  const s={px:p.fallback,anchor:p.fallback,ticks:[]};
-  for(let i=0;i<WINDOW_TICKS;i++)s.ticks.push(p.fallback);
-  series[pair]=s;return s;
+function cur(pair){const a=pts[pair];return a&&a.length?a[a.length-1].px:null;}
+function push(pair,px,t){
+  const a=pts[pair]||(pts[pair]=[]);
+  a.push({t,px});
+  while(a.length>2&&a[1].t<t-WINDOW_MS)a.shift();
+  // 判定時刻までに届いた最後のレートが判定レートになる
+  if(bet&&bet.pair===pair&&t<=bet.t0+EXPIRY_MS){bet.last=px;bet.n++;}
 }
-function step(pair){
-  const p=PAIRS[pair],s=ensureSeries(pair);
-  // 1ティック(0.1秒)あたり約0.2pipの標準偏差。10秒で約2pip動く。緩い平均回帰で発散を防ぐ。
-  const sd=p.pip*0.2*state.vol;
-  const revert=(s.anchor-s.px)*0.0005;
-  s.px=s.px+gauss()*sd+revert;
-  s.ticks.push(s.px);if(s.ticks.length>WINDOW_TICKS)s.ticks.shift();
-  return s.px;
+function onTick(pair,px){
+  const now=Date.now(),prev=live[pair];
+  if(prev&&now-prev.t<60000&&Math.abs(px/prev.px-1)>0.02)return;   // 桁違いの異常値は捨てる
+  live[pair]={px,t:now};
+  if(src[pair]==='live')push(pair,px,now);
+}
+function updateSource(pair,now){
+  const lv=live[pair],fresh=!!lv&&now-lv.t<STALE_MS;
+  // 判定中の通貨ペアは配信元を切り替えない（実レートと模擬レートの差で勝敗が決まらないように）
+  if(!(bet&&bet.pair===pair)){
+    const want=fresh?'live':(state.simFallback&&now-startAt>GRACE_MS)?'sim':'wait';
+    if(want!==src[pair]){
+      src[pair]=want;pts[pair]=[];
+      if(want==='live')push(pair,lv.px,lv.t);
+      else if(want==='sim'){const v=lv?lv.px:(anchors[pair]||PAIRS[pair].fallback);sim[pair]={px:v,anchor:v};push(pair,v,now);}
+      if(pair===state.pair){prevPx=null;$('price').classList.remove('up','dn');}
+    }
+  }
+  if(src[pair]==='sim'){
+    // 1刻み(0.1秒)あたり約0.2pipの標準偏差。10秒で約2pip動く。緩い平均回帰で発散を防ぐ。
+    const p=PAIRS[pair],m=sim[pair];
+    m.px=m.px+gauss()*p.pip*0.2*state.vol+(m.anchor-m.px)*0.0005;
+    push(pair,m.px,now);
+  }
+}
+// Yahoo の配信は protobuf を base64 にしたもの。銘柄(1)・価格(2)・時刻(3) だけ読む。
+function decodeTick(b64){
+  let bin;try{bin=atob(b64);}catch(e){return null;}
+  const n=bin.length,o={};let i=0;
+  const varint=()=>{let r=0,m=1,c;do{c=bin.charCodeAt(i++);r+=(c&0x7f)*m;m*=128;}while((c&0x80)&&i<n);return r;};
+  while(i<n){
+    const key=varint(),f=Math.floor(key/8),w=key&7;
+    if(w===0){const v=varint();if(f===3)o.time=v%2?-(v+1)/2:v/2;}
+    else if(w===1)i+=8;
+    else if(w===2){const l=varint();if(f===1)o.id=bin.substr(i,l);i+=l;}
+    else if(w===5){
+      if(f===2&&i+4<=n){const dv=new DataView(new ArrayBuffer(4));for(let k=0;k<4;k++)dv.setUint8(k,bin.charCodeAt(i+k));o.price=dv.getFloat32(0,true);}
+      i+=4;
+    }else break;
+  }
+  return o;
+}
+let ws=null,wsOpen=false,retry=0,retryTimer=null,lastMsg=0;
+function connect(){
+  clearTimeout(retryTimer);
+  if(ws&&ws.readyState<2)return;
+  let sock;
+  try{sock=new WebSocket(FEED_URL);}catch(e){scheduleReconnect();return;}
+  ws=sock;
+  sock.onopen=()=>{
+    if(ws!==sock)return;
+    wsOpen=true;retry=0;lastMsg=Date.now();
+    sock.send(JSON.stringify({subscribe:Object.keys(SYM)}));
+  };
+  sock.onmessage=e=>{
+    if(ws!==sock||typeof e.data!=='string')return;
+    lastMsg=Date.now();
+    let b64=e.data;
+    try{const m=JSON.parse(e.data);if(!m||m.type!=='pricing'||typeof m.message!=='string')return;b64=m.message;}catch(_){}
+    const tk=decodeTick(b64),name=tk&&SYM[tk.id];
+    if(!name||!(tk.price>0)||!isFinite(tk.price))return;
+    onTick(name,tk.price);
+  };
+  sock.onclose=sock.onerror=()=>{
+    if(ws!==sock)return;
+    ws=null;wsOpen=false;
+    try{sock.close();}catch(_){}
+    scheduleReconnect();
+  };
+}
+function scheduleReconnect(){
+  clearTimeout(retryTimer);
+  retryTimer=setTimeout(connect,Math.min(15000,1000*Math.pow(2,retry++)));
 }
 async function fetchAnchors(){
-  // 無料APIから直近の実勢レート（日次更新）を取得し、起点にする。失敗時は固定値のまま。
+  // 無料APIから直近の実勢レート（日次更新）を取得し、模擬レートの起点にする。失敗時は固定値のまま。
   try{
     const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
     const r=await fetch('https://open.er-api.com/v6/latest/USD',{signal:ctl.signal});
@@ -310,16 +396,38 @@ async function fetchAnchors(){
       const p=PAIRS[name];
       if(!R[p.base]||!R[p.quote])continue;
       const v=R[p.quote]/R[p.base];
-      const s=ensureSeries(name);
-      // 判定中の取引がある通貨ペアは、起点を切り替えた幅だけエントリー価格も動かす（切り替えで勝敗が決まらないように）
-      if(bet&&bet.pair===name){bet.entry+=v-s.px;$('entryTag').textContent='ENTRY '+fmtPx(bet.entry,name);}
-      s.px=v;s.anchor=v;s.ticks=s.ticks.map(()=>v);
+      anchors[name]=v;
+      // すでに固定値から模擬レートを始めていたら、実勢値に付け替える
+      if(src[name]==='sim'&&!live[name]&&sim[name]){
+        const d=v-sim[name].px;
+        // 判定中の取引がある通貨ペアは、付け替えた幅だけエントリー価格も動かす（付け替えで勝敗が決まらないように）
+        if(bet&&bet.pair===name){bet.entry+=d;bet.last+=d;$('entryTag').textContent='ENTRY '+fmtPx(bet.entry,name);}
+        sim[name]={px:v,anchor:v};
+        for(const q of pts[name])q.px+=d;
+      }
     }
-    const t=j.time_last_update_utc?new Date(j.time_last_update_utc):null;
-    $('feedNote').textContent='実勢値起点（'+(t?t.toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})+' 更新':'取得済')+'）・模擬配信';
-  }catch(e){
-    $('feedNote').textContent='固定値起点・模擬配信（オフライン）';
+  }catch(e){}
+}
+let feedKey='';
+function renderFeed(now){
+  const m=src[state.pair]||'wait',lv=live[state.pair];
+  let badge,note;
+  if(m==='live'){
+    const d=new Date(lv.t);
+    badge='LIVE';
+    note='Yahoo Finance '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
+  }else if(m==='sim'){
+    badge='模擬';
+    note=wsOpen?(lv?'実レート停止中・模擬レート':'市場休場中・模擬レート'):'実レート接続不可・模擬レート';
+  }else{
+    badge=wsOpen&&now-startAt>GRACE_MS?'休場':'接続中';
+    note=wsOpen&&now-startAt>GRACE_MS?'実レートの配信なし（市場休場中）':'実レートに接続中…';
   }
+  const key=m+'|'+badge+'|'+note;
+  if(key===feedKey)return;
+  feedKey=key;
+  const el=$('feedBadge');el.className='feed is-'+m;el.textContent=badge;
+  $('feedNote').textContent=note;
 }
 
 /* ---------- 描画 ---------- */
@@ -328,25 +436,30 @@ function resize(){
   const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,3);
   canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(typeof draw==='function'&&series[state.pair])draw();
+  draw();
 }
 window.addEventListener('resize',resize);
-function draw(){
-  const p=PAIRS[state.pair],s=ensureSeries(state.pair);
+function draw(now){
+  now=now||Date.now();
+  const p=PAIRS[state.pair],t=pts[state.pair]||[];
   const W=canvas.clientWidth,H=canvas.clientHeight;
   ctx.clearRect(0,0,W,H);
-  const t=s.ticks;
+  // グリッド
+  ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;
+  for(let k=1;k<4;k++){const yy=Math.round(H*k/4)+.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();}
+  if(!t.length){
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('レートの配信を待っています…',W/2,H/2);
+    return;
+  }
   let lo=Infinity,hi=-Infinity;
-  for(let i=0;i<t.length;i++){if(t[i]<lo)lo=t[i];if(t[i]>hi)hi=t[i];}
+  for(let i=0;i<t.length;i++){if(t[i].px<lo)lo=t[i].px;if(t[i].px>hi)hi=t[i].px;}
   if(bet)lo=Math.min(lo,bet.entry),hi=Math.max(hi,bet.entry);
   const minSpan=p.pip*4;
   if(hi-lo<minSpan){const m=(hi+lo)/2;lo=m-minSpan/2;hi=m+minSpan/2;}
   const pad=(hi-lo)*0.12;lo-=pad;hi+=pad;
   const y=v=>H-((v-lo)/(hi-lo))*(H-20)-10;
-  const x=i=>(i/(WINDOW_TICKS-1))*W;
-  // グリッド
-  ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;
-  for(let k=1;k<4;k++){const yy=Math.round(H*k/4)+.5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();}
+  const x=tm=>W*(1-(now-tm)/WINDOW_MS);
   // エントリーライン＆勝ち負け領域
   if(bet){
     const ey=y(bet.entry);
@@ -357,17 +470,19 @@ function draw(){
     ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(245,192,74,.9)';ctx.lineWidth=1.2;
     ctx.beginPath();ctx.moveTo(0,ey);ctx.lineTo(W,ey);ctx.stroke();ctx.setLineDash([]);
     // エントリー位置の縦線
-    const ei=WINDOW_TICKS-1-Math.round((Date.now()-bet.t0)/TICK_MS);
-    if(ei>0){ctx.strokeStyle='rgba(245,192,74,.5)';ctx.beginPath();ctx.moveTo(x(ei)+.5,0);ctx.lineTo(x(ei)+.5,H);ctx.stroke();}
+    const ex=Math.round(x(bet.t0))+.5;
+    if(ex>0){ctx.strokeStyle='rgba(245,192,74,.5)';ctx.beginPath();ctx.moveTo(ex,0);ctx.lineTo(ex,H);ctx.stroke();}
   }
-  // ライン
-  const last=t[t.length-1],first=t[0];
+  // ライン（ティックを結び、最後のティックから現在までは横ばいで伸ばす）
+  const last=t[t.length-1].px,first=t[0].px,x0=x(t[0].t);
   const up=last>=first,col=up?'#18c37a':'#ff4d5e',colA=up?'rgba(24,195,122,.22)':'rgba(255,77,94,.22)';
   ctx.beginPath();
-  for(let i=0;i<t.length;i++){const xx=x(i),yy=y(t[i]);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}
+  ctx.moveTo(x0,y(first));
+  for(let i=1;i<t.length;i++)ctx.lineTo(x(t[i].t),y(t[i].px));
+  ctx.lineTo(W,y(last));
   ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.lineJoin='round';ctx.stroke();
   // 面
-  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
+  ctx.lineTo(W,H);ctx.lineTo(x0,H);ctx.closePath();
   const fg=ctx.createLinearGradient(0,0,0,H);fg.addColorStop(0,colA);fg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=fg;ctx.fill();
   // 現在値ドット
@@ -376,36 +491,42 @@ function draw(){
 }
 
 /* ---------- 取引 ---------- */
-let bet=null;   // {dir,amount,entry,t0,pair,rate}
 let prevPx=null;
 function fmtPx(v,pair){return v.toFixed(PAIRS[pair||state.pair].dec);}
 function shownPx(v,pair){return +fmtPx(v,pair);}   // 画面に出している桁に丸めたレート
 function renderPrice(px){
   const el=$('price');
+  if(px==null){if(prevPx!==null||!el.dataset.empty){el.textContent=PAIRS[state.pair].dec===5?'-.-----':'---.---';el.classList.remove('up','dn');el.dataset.empty='1';prevPx=null;}return;}
+  if(px===prevPx&&!el.dataset.empty)return;   // 値が変わらない間は、最後に動いた向きの色を残す
+  delete el.dataset.empty;
   const s=fmtPx(px);
   const i=s.length-2;
   el.innerHTML=s.slice(0,i)+'<small>'+s.slice(i)+'</small>';
-  el.classList.remove('up','dn');
-  if(prevPx!=null){if(px>prevPx)el.classList.add('up');else if(px<prevPx)el.classList.add('dn');}
+  if(prevPx!=null&&px!==prevPx){el.classList.remove('up','dn');el.classList.add(px>prevPx?'up':'dn');}
   prevPx=px;
 }
+let shownSrc='';
 function tick(){
-  const px=step(state.pair);
-  for(const name in series){if(name!==state.pair)step(name);}
-  renderPrice(px);
+  const now=Date.now();
+  for(const name in PAIRS)updateSource(name,now);
+  // 実レートの接続が開いたまま 45 秒何も届かないときは、つなぎ直す（黙って切れた接続への備え）
+  if(wsOpen&&now-lastMsg>45000){const dead=ws;ws=null;wsOpen=false;try{dead.close();}catch(_){}connect();}
+  renderFeed(now);
+  renderPrice(cur(state.pair));
+  {const k=(src[state.pair]||'wait')+(now-startAt>GRACE_MS?'+':'');if(k!==shownSrc){shownSrc=k;updateButtons();}}
   if(bet){
-    const left=bet.t0+EXPIRY_MS-Date.now();
+    const left=bet.t0+EXPIRY_MS-now;
     const sec=Math.max(0,Math.ceil(left/1000));
     $('ringNum').textContent=sec;
     $('ringFg').style.strokeDashoffset=(175.9*(1-Math.max(0,left)/EXPIRY_MS)).toFixed(1);
     const pl=$('plTag');
-    const diff=shownPx(px,bet.pair)-shownPx(bet.entry,bet.pair);
+    const diff=shownPx(bet.last,bet.pair)-shownPx(bet.entry,bet.pair);
     const winning=bet.dir==='high'?diff>0:diff<0;
     pl.className='tag '+(diff===0?'flat':winning?'win':'lose');
-    pl.textContent=diff===0?'同値':(winning?'的中中 ':'外れ中 ')+(diff>0?'+':'')+(diff/PAIRS[state.pair].pip).toFixed(1)+'pips';
-    if(left<=0)settle(px);
+    pl.textContent=diff===0?'同値':(winning?'的中中 ':'外れ中 ')+(diff>0?'+':'')+(diff/PAIRS[bet.pair].pip).toFixed(1)+'pips';
+    if(left<=0)settle();
   }
-  draw();
+  draw(now);
 }
 function currentAmount(){
   const v=parseInt(String($('amtInput').value).replace(/[^\d]/g,''),10);
@@ -437,17 +558,18 @@ function blockedReason(){
   if(a%AMT_STEP)return yen(AMT_STEP)+' 単位で入力してください';
   if(a>state.balance)return '残高不足（残高 '+yen(state.balance)+'）。設定から仮想資金を追加できます';
   if(state.lossLimit>0&&todayLoss()<=-state.lossLimit)return '本日の損失上限（'+yen(state.lossLimit)+'）に達しました';
+  if((src[state.pair]||'wait')==='wait'||cur(state.pair)==null)return Date.now()-startAt<GRACE_MS?'実レートに接続しています…':'実レートの配信を待っています（土日などの休場中は配信がありません）';
   return '';
 }
 function updateButtons(){
   const r=blockedReason();
   $('btnHigh').disabled=$('btnLow').disabled=!!r;
-  $('hlNote').textContent=r||'購入と同時に判定開始。10秒後のレートで自動判定します。';
+  $('hlNote').textContent=r||(src[state.pair]==='sim'?'いまは模擬レートです。購入と同時に判定開始、10秒後のレートで自動判定します。':'購入と同時に判定開始。10秒後の実レートで自動判定します。');
 }
 function place(dir){
   const r=blockedReason();if(r){toast(r);return;}
-  const s=ensureSeries(state.pair);
-  bet={dir,amount:state.amount,entry:s.px,t0:Date.now(),pair:state.pair,rate:state.rate};
+  const px=cur(state.pair);
+  bet={dir,amount:state.amount,entry:px,t0:Date.now(),pair:state.pair,rate:state.rate,src:src[state.pair],last:px,n:0};
   state.balance-=bet.amount;state.open={amount:bet.amount,t0:bet.t0};save();
   renderBalance();
   $('entryTag').textContent='ENTRY '+fmtPx(bet.entry);
@@ -459,34 +581,38 @@ function place(dir){
   beep(dir==='high'?880:660,0.06);vib(15);
   updateButtons();
 }
-function settle(px){
+function settle(){
   const b=bet;bet=null;
+  // 判定時間内に実レートが一度も届かなかったら（切断や配信停止）、設定に関係なく不成立として返金する
+  const voided=b.n===0;
+  let px=b.last;
   // 判定は画面に出しているレート（通貨ペアごとの桁）で行う。丸める前の端数で比べると、
   // 表示は同じレートなのに勝敗が付き、「引き分け（同値）」の設定が働かない
   px=shownPx(px,b.pair);b.entry=shownPx(b.entry,b.pair);
   const diff=px-b.entry;
   let outcome,pl;
-  if(diff===0){outcome=state.draw==='refund'?'draw':'lose';}
+  if(voided)outcome='draw';
+  else if(diff===0){outcome=state.draw==='refund'?'draw':'lose';}
   else outcome=(b.dir==='high'?diff>0:diff<0)?'win':'lose';
   if(outcome==='win'){pl=Math.round(b.amount*(b.rate-1));state.balance+=b.amount+pl;}
   else if(outcome==='draw'){pl=0;state.balance+=b.amount;}
   else pl=-b.amount;
-  state.history.unshift({at:b.t0,day:todayKey(),pair:b.pair,dir:b.dir,amount:b.amount,entry:b.entry,settle:px,outcome,pl});
+  state.history.unshift({at:b.t0,day:todayKey(),pair:b.pair,dir:b.dir,amount:b.amount,entry:b.entry,settle:px,outcome,pl,...(b.src==='sim'?{sim:true}:{}),...(voided?{voided:true}:{})});
   // 一覧は最新 HIST_MAX 件まで。当日分は「今日の成績」と損失上限の計算に使うので、件数を超えても残す
   {const day=todayKey();state.history=state.history.filter((h,i)=>i<HIST_MAX||h.day===day);}
   delete state.open;
   save();
   $('live').className='live';$('ring').className='ring';
   document.querySelectorAll('.pair').forEach(el=>el.disabled=false);
-  showResult(outcome,pl,b,px);
+  showResult(outcome,pl,b,px,voided);
   renderBalance();renderStats();renderHist();updateButtons();
 }
 let resTimer=null;
-function showResult(outcome,pl,b,px){
+function showResult(outcome,pl,b,px,voided){
   const r=$('result');
-  $('resTitle').textContent=outcome==='win'?'WIN':outcome==='draw'?'DRAW':'LOSE';
+  $('resTitle').textContent=voided?'不成立':outcome==='win'?'WIN':outcome==='draw'?'DRAW':'LOSE';
   $('resAmt').textContent=outcome==='draw'?'返金 '+yen(b.amount):signed(pl);
-  $('resSub').textContent=fmtPx(b.entry,b.pair)+' → '+fmtPx(px,b.pair)+'（'+((px-b.entry)/PAIRS[b.pair].pip>0?'+':'')+((px-b.entry)/PAIRS[b.pair].pip).toFixed(1)+'pips）';
+  $('resSub').textContent=voided?'判定時間内にレートの配信がありませんでした':fmtPx(b.entry,b.pair)+' → '+fmtPx(px,b.pair)+'（'+((px-b.entry)/PAIRS[b.pair].pip>0?'+':'')+((px-b.entry)/PAIRS[b.pair].pip).toFixed(1)+'pips）';
   r.className='result on '+(outcome==='draw'?'flat':outcome);
   clearTimeout(resTimer);resTimer=setTimeout(()=>{r.className='result';},1700);
   if(outcome==='win'){beep(1046,0.08);setTimeout(()=>beep(1318,0.12),90);vib([20,40,40]);}
@@ -512,7 +638,7 @@ function renderHist(){
     const tm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
     const pips=((h.settle-h.entry)/PAIRS[h.pair].pip).toFixed(1);
     li.innerHTML='<div class="t num"><b>'+tm+'</b>'+h.day.slice(5).replace('-','/')+'</div>'
-      +'<div class="d"><span class="tag '+(h.dir==='high'?'hi':'lo')+'">'+(h.dir==='high'?'▲ HIGH':'▼ LOW')+'</span>'+h.pair
+      +'<div class="d"><span class="tag '+(h.dir==='high'?'hi':'lo')+'">'+(h.dir==='high'?'▲ HIGH':'▼ LOW')+'</span>'+h.pair+(h.sim?' <span class="tag simtag">模擬</span>':'')
       +'<br><span class="num" style="color:var(--ink-3);font-size:11px">'+fmtPx(h.entry,h.pair)+' → '+fmtPx(h.settle,h.pair)+' ('+(pips>0?'+':'')+pips+'p)</span></div>'
       +'<div class="p num '+(h.pl>0?'pos':h.pl<0?'neg':'')+'">'+(h.outcome==='draw'?'返金':signed(h.pl))+'<small>'+yen(h.amount)+' 購入</small></div>';
     ul.appendChild(li);
@@ -522,7 +648,7 @@ function renderPairs(){
   const w=$('pairs');w.innerHTML='';
   for(const name in PAIRS){
     const b=document.createElement('button');b.className='pair';b.textContent=name;b.setAttribute('aria-pressed',String(name===state.pair));
-    b.onclick=()=>{if(bet)return;state.pair=name;save();prevPx=null;renderPairs();$('pairName').textContent=name;ensureSeries(name);draw();};
+    b.onclick=()=>{if(bet)return;state.pair=name;save();prevPx=null;$('price').classList.remove('up','dn');renderPairs();$('pairName').textContent=name;renderFeed(Date.now());renderPrice(cur(name));updateButtons();draw();};
     w.appendChild(b);
   }
 }
@@ -565,7 +691,7 @@ $('btnReset').onclick=()=>{if(!state.history.length)return;if(confirm('取引履
 const dlg=$('dlg');
 $('btnSettings').onclick=()=>{
   $('setRate').value=state.rate.toFixed(2);$('setDraw').value=state.draw;$('setLoss').value=String(state.lossLimit);$('setVol').value=String(state.vol);
-  $('setSound').checked=state.sound;$('setVib').checked=state.vib;
+  $('setSound').checked=state.sound;$('setVib').checked=state.vib;$('setSim').checked=state.simFallback;
   dlg.showModal();
 };
 $('dlgClose').onclick=()=>dlg.close();
@@ -575,20 +701,22 @@ $('setRate').onchange=e=>{state.rate=parseFloat(e.target.value);save();updatePay
 $('setDraw').onchange=e=>{state.draw=e.target.value;save();};
 $('setLoss').onchange=e=>{state.lossLimit=+e.target.value;save();updateButtons();};
 $('setVol').onchange=e=>{state.vol=parseFloat(e.target.value);save();};
+$('setSim').onchange=e=>{state.simFallback=e.target.checked;save();};
 $('setSound').onchange=e=>{state.sound=e.target.checked;save();};
 $('setVib').onchange=e=>{state.vib=e.target.checked;save();};
-$('btnWipe').onclick=()=>{if(confirm('残高を ¥100,000 に戻し、履歴をすべて消します。よろしいですか？')){const keep={rate:state.rate,draw:state.draw,lossLimit:state.lossLimit,vol:state.vol,sound:state.sound,vib:state.vib,pair:state.pair};state=Object.assign(defaults(),keep);save();renderBalance();renderStats();renderHist();setAmount(state.amount);dlg.close();toast('初期化しました');}};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resize();});
+$('btnWipe').onclick=()=>{if(confirm('残高を ¥100,000 に戻し、履歴をすべて消します。よろしいですか？')){const keep={rate:state.rate,draw:state.draw,lossLimit:state.lossLimit,vol:state.vol,simFallback:state.simFallback,sound:state.sound,vib:state.vib,pair:state.pair};state=Object.assign(defaults(),keep);save();renderBalance();renderStats();renderHist();setAmount(state.amount);dlg.close();toast('初期化しました');}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){resize();if(!ws){retry=0;connect();}}});
+window.addEventListener('online',()=>{if(!ws){retry=0;connect();}});
 
 /* ---------- 起動 ---------- */
 $('limits').textContent=yen(AMT_MIN)+' 〜 '+yen(AMT_MAX)+'（'+yen(AMT_STEP)+'単位）';
+if(!PAIRS[state.pair])state.pair='USD/JPY';
 renderPairs();renderAmts();$('pairName').textContent=state.pair;
-ensureSeries(state.pair);
 // 判定前に閉じた取引は価格の続きが残っていないので、購入金額を返す
 if(state.open){const a=+state.open.amount;delete state.open;if(a>0&&isFinite(a)){state.balance+=a;setTimeout(()=>toast('判定前に閉じた取引 '+yen(a)+' を返金しました'),300);}save();}
 resize();renderBalance();renderStats();renderHist();setAmount(state.amount||1000);
-renderPrice(ensureSeries(state.pair).px);draw();
-fetchAnchors().then(()=>{prevPx=null;renderPrice(ensureSeries(state.pair).px);draw();});
+renderPrice(null);renderFeed(Date.now());updateButtons();
+connect();fetchAnchors();
 setInterval(tick,TICK_MS);
 })();
 </script>
