@@ -292,11 +292,13 @@ function dailyRows(rows){
   for (const r of rows) { const d = jstDate(r.t); if (!by.has(d)) by.set(d, []); by.get(d).push(r); }
   return [...by.entries()].map(([d, list]) => {
     const sum = new Map();
-    for (const r of list) for (const [c, s] of r[state.layer] || []) sum.set(c, (sum.get(c) || 0) + s);
-    return { t: new Date(new Date(d + 'T00:00:00Z').getTime() - JST + 12 * 3600000).toISOString(), day: d, n: list.length, [state.layer]: [...sum.entries()].map(([c, s]) => [c, s / list.length]).sort((a, b) => b[1] - a[1]) };
+    const got = list.filter((r) => Array.isArray(r[state.layer])); // この層の取得に失敗した回は平均の母数に入れない
+    for (const r of got) for (const [c, s] of r[state.layer]) sum.set(c, (sum.get(c) || 0) + s);
+    return { t: new Date(new Date(d + 'T00:00:00Z').getTime() - JST + 12 * 3600000).toISOString(), day: d, n: list.length, [state.layer]: [...sum.entries()].map(([c, s]) => [c, s / got.length]).sort((a, b) => b[1] - a[1]) };
   });
 }
 function stats(rows){
+  rows = rows.filter((r) => Array.isArray(r[state.layer])); // この層の取得に失敗した回は 0% 扱いにしない
   const n = rows.length;
   const sum = new Map(), max = new Map(), half = Math.floor(n / 2);
   const sumA = new Map(), sumB = new Map();

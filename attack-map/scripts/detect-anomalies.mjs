@@ -8,6 +8,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { appendFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
@@ -73,7 +74,7 @@ export function detect(current, baseline, rules = RULES) {
     alerts.push({ id: `${kind}:${key}:${day}`, severity, kind, key, title, detail, ...extra });
 
   // フィード自体の問題
-  if (!current.l7 && !current.l3) add('warn', 'feed', 'empty', 'フィードに国別データがありません', (current.errors || []).join(' / ') || '取得結果が空です');
+  if (!current.l7?.length && !current.l3?.length) add('warn', 'feed', 'empty', 'フィードに国別データがありません', (current.errors || []).join(' / ') || '取得結果が空です');
   else if (current.errors?.length) add('info', 'feed', 'partial', 'フィードの一部取得に失敗', current.errors.join(' / '));
 
   const n = baseline.length;
@@ -187,7 +188,8 @@ async function main() {
   if (flag('--fail-on-alert') && result.status === 'warn') process.exit(1);
 }
 
-// 直接実行されたときだけ main を動かす（テストから import できるように）
-if (import.meta.url === `file://${process.argv[1]}`) {
+// 直接実行されたときだけ main を動かす（テストから import できるように）。
+// パスに空白や日本語があっても一致するよう、URL に直して比べる
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((e) => { console.error('異常検知に失敗しました:', e.message); process.exit(1); });
 }

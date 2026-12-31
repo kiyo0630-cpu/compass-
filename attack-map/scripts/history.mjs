@@ -121,12 +121,14 @@ async function writeDerived() {
 
   // daily.csv: date(JST), layer(l7|l3), code, share_avg, share_min, share_max, snapshots
   const agg = new Map();
-  const perDay = new Map();
+  const perDay = new Map(); // 日×層ごとの、その層を取得できたスナップショット数
   for (const r of all) {
     const d = jstDate(r.t);
-    perDay.set(d, (perDay.get(d) || 0) + 1);
     for (const layer of ['l7', 'l3']) {
-      for (const [code, share] of r[layer] || []) {
+      // 取得に失敗した層（null）は母数に入れない。入れると、失敗した回が全ての国の 0% として平均に混ざる
+      if (!Array.isArray(r[layer])) continue;
+      perDay.set(`${d}\t${layer}`, (perDay.get(`${d}\t${layer}`) || 0) + 1);
+      for (const [code, share] of r[layer]) {
         const k = `${d}\t${layer}\t${code}`;
         const a = agg.get(k) || { sum: 0, min: Infinity, max: -Infinity, n: 0 };
         a.sum += share; a.min = Math.min(a.min, share); a.max = Math.max(a.max, share); a.n++;
@@ -138,8 +140,8 @@ async function writeDerived() {
   for (const k of [...agg.keys()].sort()) {
     const [d, layer, code] = k.split('\t');
     const a = agg.get(k);
-    // その日の全スナップショット数で平均する（ランキング圏外＝0% とみなす）
-    const n = perDay.get(d);
+    // その日にその層を取得できたスナップショット数で平均する（ランキング圏外＝0% とみなす）
+    const n = perDay.get(`${d}\t${layer}`);
     lines.push(`${d},${layer},${code},${(a.sum / n).toFixed(3)},${(a.n < n ? 0 : a.min).toFixed(3)},${a.max.toFixed(3)},${a.n}`);
   }
   await writeFile(join(dir, 'daily.csv'), lines.join('\n') + '\n');
