@@ -14,6 +14,7 @@ GitHub Pages で公開している個人用 Web ページ群と、その生成�
 | `subscriptions/` | **サブスク管理** — 契約中のサブスクを登録し、月額・年額換算と今後30日の支払いをスマホで確認。データは端末内（localStorage）に保存し、JSON/CSV で書き出せる | 単一 HTML |
 | `worktime/` | **勤務時間と報酬** — 毎日の勤務時間（または月のまとめ時間）を記録し、月合計と報酬（140時間以上で固定報酬、180時間超は時間単価、全額に消費税）を自動計算。ルールは設定で変更でき、データは端末内（localStorage）に保存し、JSON/CSV で書き出せる | 単一 HTML |
 | `highlow/` | **FX 10秒 HIGH&LOW** — 為替レートが10秒後に上がるか下がるかを当てるスマホ向けゲーム。購入金額（¥1,000〜¥50,000）やペイアウト率（1.88倍など）は実際のバイナリーオプションに合わせた仮想資金のデモ口座。レートは Yahoo Finance のストリーミング配信（非公式の WebSocket）によるリアルタイムの実レートで、10秒後の実レートで判定する。市場の休場中や切断時は模擬レートに切り替わる（設定で無効化可）。残高・履歴は端末内（localStorage）に保存 | 単一 HTML |
+| `yinyang/` | **陰陽時計** — 東洋医学の陰陽消長をもとに、一年（太陽の黄経・二十四節気）と一日（時刻）のリズムから、いまの陰と陽の割合（例: 陰 45 : 陽 55）を太極図とグラフで表示。日時を指定して見ることもできる。計算は `yinyang/core.js` | 単一 HTML + ES モジュール（依存なし） |
 | `e-card-src/` → `e-card/` | **Eカード 極限心理戦** — カイジの E カード対 CPU。`e-card-src/` がソース、`e-card/` がビルド成果物。詳細は [e-card-src/README.md](e-card-src/README.md) | React + Vite + Tailwind |
 | `keiba/` | **競馬予想シミュレーター** — TARGET frontier JV データで市場確率の校正と特徴量検証。詳細は [keiba/README.md](keiba/README.md) | Python（numpy / pandas） |
 | `nikkei225-momentum/` | **日経225 月次モメンタム（株価データ）** — 構成銘柄の終値 CSV を毎営業日に自動更新する。運用本体は Google Drive 側。詳細は [nikkei225-momentum/README.md](nikkei225-momentum/README.md) | Python（yfinance / pandas） |
@@ -47,12 +48,13 @@ python3 -m http.server 8000
 # http://localhost:8000/subscriptions/ サブスク管理
 # http://localhost:8000/worktime/      勤務時間と報酬
 # http://localhost:8000/highlow/       FX 10秒 HIGH&LOW
+# http://localhost:8000/yinyang/       陰陽時計
 ```
 
 ## テストと Lint
 
 ```sh
-npm run lint      # ESLint: attack-map/scripts, attack-map/worker, tests
+npm run lint      # ESLint: attack-map/scripts, attack-map/worker, yinyang/core.js, tests
 npm test          # node:test: tests/*.test.mjs
 npm run lint:py   # ruff: keiba/*.py（pip install ruff）
 npm run check     # lint + test
@@ -67,6 +69,7 @@ CLI スクリプトは `node --import` でモックをプリロードした子�
 | `tests/radar-lib.test.mjs` | Radar 応答の正規化（国コード・share・並び順・部分失敗時の扱い） |
 | `tests/radar-proxy.test.mjs` | Cloudflare Worker の CORS・キャッシュ・入力検証・エラー応答 |
 | `tests/cli.test.mjs` | `fetch-radar.mjs` / `targets-from-cloudflare-zone.mjs` の終了コードと出力 JSON |
+| `tests/yinyang.test.mjs` | 陰陽時計の計算（太陽黄経と二至二分の一致、節気・時辰の境目、陰陽が入れ替わる時刻、太極図の形） |
 | `tests/data.test.mjs` | Actions がコミットした `attack-map/data/*.json` がページの期待する形式か |
 
 ## 変更の流れ
